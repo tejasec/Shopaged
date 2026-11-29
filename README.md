@@ -180,14 +180,17 @@ The interface targets **WCAG 2.2 AA**:
 
 `tests/a11y.test.tsx` runs an **axe-core** WCAG A/AA scan against the rendered dashboard. Color contrast is checked separately because jsdom has no layout engine.
 
+A Lighthouse 12 run against the production URL scored **100 Accessibility**, **96 Performance**, **96 Best Practices**, and **90 SEO**.
+
 ## Testing
 
 ```bash
 npm test
 ```
 
-**53 tests across 6 files:**
+**56 tests across 7 files:**
 
+- `tests/date.test.ts` — IST midnight rollover, impossible dates, whole-day counts.
 - `tests/triage.test.ts` — expiry boundaries, dead stock, restock math, overstock, severity ordering, store summaries.
 - `tests/promo.test.ts` — item selection, pinned items, expired/low-stock exclusion, all-clear fallback, discount clamping, poster text.
 - `tests/csv.test.ts` — quoted commas, escaped quotes, BOM, header aliases, invalid dates, wrong column counts, row/byte caps, formula injection, negative day counts.

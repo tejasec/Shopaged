@@ -26,12 +26,21 @@ export function isValidISODate(value: string): boolean {
   return parseISODate(value) !== null;
 }
 
-/** Today in the shop's local timezone, formatted as YYYY-MM-DD. */
+export const SHOP_TIME_ZONE = "Asia/Kolkata";
+
+const shopDateFormatter = new Intl.DateTimeFormat("en-CA", {
+  timeZone: SHOP_TIME_ZONE,
+  year: "numeric",
+  month: "2-digit",
+  day: "2-digit",
+});
+
+/** Today in the shop's local timezone (IST), formatted as YYYY-MM-DD. */
 export function todayISO(now: Date = new Date()): string {
-  const year = now.getFullYear();
-  const month = String(now.getMonth() + 1).padStart(2, "0");
-  const day = String(now.getDate()).padStart(2, "0");
-  return `${year}-${month}-${day}`;
+  const parts = shopDateFormatter.formatToParts(now);
+  const part = (type: Intl.DateTimeFormatPartTypes): string =>
+    parts.find((entry) => entry.type === type)?.value ?? "";
+  return `${part("year")}-${part("month")}-${part("day")}`;
 }
 
 export function addDaysISO(iso: string, days: number): string {
