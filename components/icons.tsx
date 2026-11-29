@@ -158,14 +158,27 @@ export function BrandMark({ size = 40 }: { size?: number }) {
       aria-hidden="true"
       focusable="false"
     >
-      <rect width="48" height="48" rx="14" fill="#14532D" />
-      <path d="M11 19h26l-3-8H14l-3 8Z" fill="#F6F1E6" />
-      <path d="M11 19v3a4 4 0 0 0 8 0v-3" stroke="#14532D" strokeWidth="2" />
-      <path d="M19 19v3a4 4 0 0 0 8 0v-3" stroke="#14532D" strokeWidth="2" />
-      <path d="M27 19v3a4 4 0 0 0 8 0v-3" stroke="#14532D" strokeWidth="2" />
-      <path d="M13 25v13h22V25" stroke="#F6F1E6" strokeWidth="2.4" strokeLinejoin="round" />
-      <path d="M20 38v-7h8v7" stroke="#E9A23B" strokeWidth="2.4" strokeLinejoin="round" />
-      <path d="m35 9 1.1 3.1L39 13l-2.9 1.1L35 17l-1.1-2.9L31 13l2.9-.9L35 9Z" fill="#E9A23B" />
+      <defs>
+        <linearGradient
+          id="shopaged-mark-bg"
+          x1="0"
+          y1="0"
+          x2="48"
+          y2="48"
+          gradientUnits="userSpaceOnUse"
+        >
+          <stop offset="0%" stopColor="#2563EB" />
+          <stop offset="100%" stopColor="#1E3A8A" />
+        </linearGradient>
+      </defs>
+      <rect width="48" height="48" rx="14" fill="url(#shopaged-mark-bg)" />
+      <path d="M11 19h26l-3-8H14l-3 8Z" fill="#FFFFFF" />
+      <path d="M11 19v3a4 4 0 0 0 8 0v-3" stroke="#1D4ED8" strokeWidth="2" />
+      <path d="M19 19v3a4 4 0 0 0 8 0v-3" stroke="#1D4ED8" strokeWidth="2" />
+      <path d="M27 19v3a4 4 0 0 0 8 0v-3" stroke="#1D4ED8" strokeWidth="2" />
+      <path d="M13 25v13h22V25" stroke="#FFFFFF" strokeWidth="2.4" strokeLinejoin="round" />
+      <path d="M20 38v-7h8v7" stroke="#FBBF24" strokeWidth="2.4" strokeLinejoin="round" />
+      <path d="m35 9 1.1 3.1L39 13l-2.9 1.1L35 17l-1.1-2.9L31 13l2.9-.9L35 9Z" fill="#FBBF24" />
     </svg>
   );
 }

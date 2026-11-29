@@ -45,7 +45,7 @@ Object.defineProperty(window, "matchMedia", {
 
 Object.defineProperty(URL, "createObjectURL", {
   configurable: true,
-  value: vi.fn(() => "blob:shopsense-test"),
+  value: vi.fn(() => "blob:shopaged-test"),
 });
 
 Object.defineProperty(URL, "revokeObjectURL", {

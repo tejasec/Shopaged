@@ -101,7 +101,7 @@ export default function Dashboard({ initialStores, today }: DashboardProps) {
 
   function handleExport() {
     downloadTextFile(
-      `shopsense-${store.id}-${today}.csv`,
+      `shopaged-${store.id}-${today}.csv`,
       itemsToCsv(assessment.items),
       "text/csv;charset=utf-8",
     );
@@ -185,10 +185,10 @@ export default function Dashboard({ initialStores, today }: DashboardProps) {
 
         <header className="site-header">
           <div className="shell header-inner">
-            <a className="brand" href="#main" aria-label="ShopSense — go to main content">
+            <a className="brand" href="#main" aria-label="Shopaged — go to main content">
               <BrandMark />
               <span className="brand-text">
-                <strong>ShopSense</strong>
+                <strong>Shopaged</strong>
                 <small>Inventory, made local.</small>
               </span>
             </a>
@@ -239,7 +239,7 @@ export default function Dashboard({ initialStores, today }: DashboardProps) {
                 Your shop, <span className="highlight">triaged</span> before lunch.
               </h1>
               <p className="lede">
-                {store.tagline} ShopSense turns today&apos;s stock into a short action list —
+                {store.tagline} Shopaged turns today&apos;s stock into a short action list —
                 what to clear, what to reorder, and a promo you can send in one tap.
               </p>
               <ul className="hero-tags">
@@ -323,7 +323,7 @@ export default function Dashboard({ initialStores, today }: DashboardProps) {
             <div className="footer-brand">
               <BrandMark size={30} />
               <p>
-                <strong>ShopSense</strong>
+                <strong>Shopaged</strong>
                 <span>PromptWars × TechVanza · 2026</span>
               </p>
             </div>

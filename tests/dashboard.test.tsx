@@ -24,7 +24,7 @@ function importCsv(): string {
   ].join("\n");
 }
 
-describe("ShopSense dashboard", () => {
+describe("Shopaged dashboard", () => {
   it("renders the hero, KPIs, triage queue and promo studio", () => {
     setup();
     expect(

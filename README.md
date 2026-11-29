@@ -1,10 +1,10 @@
-# ShopSense
+# Shopaged
 
 **AI-assisted inventory triage and hyperlocal promo assistant for independent shops.**
 
-[Live demo](https://shopsense-gules.vercel.app) · [Source](https://github.com/tejasec/shopsense)
+[Live demo](https://shopaged.vercel.app) · [Source](https://github.com/tejasec/shopaged)
 
-ShopSense turns a shop's daily stock sheet into a short, explainable action list — what to clear, what to reorder, and a ready-to-send WhatsApp message or printable in-store poster. No login, no database, and no API key required for the core workflow.
+Shopaged turns a shop's daily stock sheet into a short, explainable action list — what to clear, what to reorder, and a ready-to-send WhatsApp message or printable in-store poster. No login, no database, and no API key required for the core workflow.
 
 ---
 
@@ -19,9 +19,9 @@ Independent kirana stores, bakeries, pharmacies and boutiques lose money in four
 
 Quick-commerce has raised the bar on convenience. Local shops need a two-minute daily habit, not another complicated dashboard.
 
-## How ShopSense maps to the brief
+## How Shopaged maps to the brief
 
-| Problem statement pain                           | What ShopSense does                                                                                                      | Where to see it                                                 |
+| Problem statement pain                           | What Shopaged does                                                                                                       | Where to see it                                                 |
 | ------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------- |
 | Stock is tracked on paper or a basic spreadsheet | Imports a validated CSV in the browser, or starts from four realistic demo shops                                         | **Import CSV**, **Demo shop** picker                            |
 | Expiry dates are missed                          | Flags batches expiring in 5 days or fewer; 2 days or fewer gets a 30% clearance rule; already-expired batches are pulled | **Today's triage → Expiring / Expired**                         |
@@ -35,7 +35,7 @@ The core decision engine is deliberately **deterministic and explainable**. A sh
 
 ## Demo in 60 seconds
 
-1. Open the [live demo](https://shopsense-gules.vercel.app) — no login.
+1. Open the [live demo](https://shopaged.vercel.app) — no login.
 2. Pick a demo shop: grocery, bakery, pharmacy or boutique.
 3. Read **Today's brief** and the four KPI cards.
 4. Filter with the tabs, search by product/category/batch, or change the sort.

@@ -72,7 +72,7 @@ export function ImportDialog({ open, onClose, onApply, today, storeName }: Impor
 
   function downloadTemplate() {
     downloadTextFile(
-      "shopsense-inventory-template.csv",
+      "shopaged-inventory-template.csv",
       buildCsvTemplate(today),
       "text/csv;charset=utf-8",
     );
@@ -114,7 +114,7 @@ export function ImportDialog({ open, onClose, onApply, today, storeName }: Impor
 
       <div className="dialog-body">
         <p className="dialog-lede">
-          Add or replace the inventory for <strong>{storeName}</strong>. ShopSense validates
+          Add or replace the inventory for <strong>{storeName}</strong>. Shopaged validates
           every row, then triages it locally.
         </p>
 

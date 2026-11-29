@@ -229,7 +229,8 @@ export function TriageBoard({
                 <li key={entry.item.id}>
                   <button
                     type="button"
-                    className={`triage-card ${selected ? "is-selected" : ""}`}
+                    data-status={entry.status}
+                    className={`triage-card status-card-${entry.status} ${selected ? "is-selected" : ""}`}
                     aria-pressed={selected}
                     onClick={() => onSelect(entry.item.id)}
                   >

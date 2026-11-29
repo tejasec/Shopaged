@@ -65,7 +65,7 @@ for (const file of files) {
 sized.sort((a, b) => b.bytes - a.bytes);
 const total = sized.reduce((sum, entry) => sum + entry.bytes, 0);
 
-console.log("ShopSense repository compliance");
+console.log("Shopaged repository compliance");
 console.log(`  Files:  ${sized.length}`);
 console.log(`  Size:   ${human(total)} (${total} bytes)`);
 console.log(`  Limit:  ${human(LIMIT_BYTES)}`);

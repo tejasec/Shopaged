@@ -33,7 +33,7 @@ export function RulesNote() {
             <span className="rule-chip">≤ lead time</span>
             <strong>Restock</strong>
             <p>
-              Days of cover at current velocity fall below the supplier lead time. ShopSense
+              Days of cover at current velocity fall below the supplier lead time. Shopaged
               suggests an order quantity, not a discount.
             </p>
           </div>

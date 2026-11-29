@@ -1,7 +1,14 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48">
-  <rect width="48" height="48" rx="12" fill="#14532D"/>
-  <path d="M11 19h26l-3-8H14l-3 8Z" fill="#F6F1E6"/>
-  <path d="M11 19v3a4 4 0 0 0 8 0v-3M19 19v3a4 4 0 0 0 8 0v-3M27 19v3a4 4 0 0 0 8 0v-3" stroke="#14532D" stroke-width="2"/>
-  <path d="M13 25v13h22V25" stroke="#F6F1E6" stroke-width="2.4" fill="none" stroke-linejoin="round"/>
-  <path d="M20 38v-7h8v7" stroke="#E9A23B" stroke-width="2.4" fill="none" stroke-linejoin="round"/>
+  <defs>
+    <linearGradient id="shopaged-bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#2563EB"/>
+      <stop offset="100%" stop-color="#1E3A8A"/>
+    </linearGradient>
+  </defs>
+  <rect width="48" height="48" rx="13" fill="url(#shopaged-bg)"/>
+  <path d="M11 19h26l-3-8H14l-3 8Z" fill="#FFFFFF"/>
+  <path d="M11 19v3a4 4 0 0 0 8 0v-3M19 19v3a4 4 0 0 0 8 0v-3M27 19v3a4 4 0 0 0 8 0v-3" stroke="#1D4ED8" stroke-width="2"/>
+  <path d="M13 25v13h22V25" stroke="#FFFFFF" stroke-width="2.4" fill="none" stroke-linejoin="round"/>
+  <path d="M20 38v-7h8v7" stroke="#FBBF24" stroke-width="2.4" fill="none" stroke-linejoin="round"/>
+  <circle cx="36" cy="12" r="3" fill="#FBBF24"/>
 </svg>
