@@ -1,0 +1,11 @@
+node_modules
+.next
+out
+build
+coverage
+.vercel
+package-lock.json
+*.tsbuildinfo
+next-env.d.ts
+Problem_Background.md
+PromptWarsXTECHVANZA_Official_Participant_Guide.md

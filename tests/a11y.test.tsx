@@ -1,0 +1,33 @@
+import { render } from "@testing-library/react";
+import axe from "axe-core";
+import { describe, expect, it } from "vitest";
+import Dashboard from "@/components/Dashboard";
+import { buildSampleStores } from "@/lib/sample-data";
+
+const TODAY = "2026-11-29";
+
+async function expectNoViolations(container: HTMLElement) {
+  const results = await axe.run(container, {
+    runOnly: { type: "tag", values: ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"] },
+    rules: {
+      // jsdom has no layout engine, so contrast must be checked visually.
+      "color-contrast": { enabled: false },
+    },
+  });
+
+  const summary = results.violations.map((violation) => ({
+    id: violation.id,
+    help: violation.help,
+    nodes: violation.nodes.map((node) => node.target.join(" ")),
+  }));
+  expect(summary).toEqual([]);
+}
+
+describe("accessibility", () => {
+  it("dashboard has no detectable WCAG A/AA violations", async () => {
+    const { container } = render(
+      <Dashboard initialStores={buildSampleStores(TODAY)} today={TODAY} />,
+    );
+    await expectNoViolations(container);
+  });
+});

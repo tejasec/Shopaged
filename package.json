@@ -1,0 +1,41 @@
+{
+  "name": "shopsense",
+  "version": "1.0.0",
+  "private": true,
+  "description": "AI-assisted inventory triage and hyperlocal promo assistant for independent shops.",
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "verify": "npm run typecheck && npm run test && npm run build && npm run secrets:check && npm run repo:size",
+    "repo:size": "node scripts/repo-size.mjs",
+    "secrets:check": "node scripts/check-secrets.mjs"
+  },
+  "dependencies": {
+    "next": "15.5.29",
+    "react": "19.2.9",
+    "react-dom": "19.2.9"
+  },
+  "devDependencies": {
+    "@testing-library/jest-dom": "^6.9.1",
+    "@testing-library/react": "^16.3.3",
+    "@testing-library/user-event": "^14.6.1",
+    "@types/node": "^22.18.0",
+    "@types/react": "^19.2.0",
+    "@types/react-dom": "^19.2.0",
+    "@vitejs/plugin-react": "4.7.0",
+    "axe-core": "^4.14.1",
+    "jsdom": "26.1.0",
+    "prettier": "^3.10.1",
+    "typescript": "^5.9.2",
+    "vitest": "3.2.7"
+  },
+  "engines": {
+    "node": ">=20.9.0"
+  }
+}

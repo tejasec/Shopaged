@@ -1,0 +1,23 @@
+node_modules/
+.next/
+out/
+build/
+coverage/
+*.tsbuildinfo
+next-env.d.ts
+
+# Secrets: keep the example, ignore every real environment file.
+.env
+.env.*
+!.env.example
+
+.DS_Store
+*.log
+.vercel/
+.idea/
+.vscode/
+
+# Organizer-provided event material, not part of the product.
+Problem_Background.md
+PromptWarsXTECHVANZA_Official_Participant_Guide.md
+.vercel
