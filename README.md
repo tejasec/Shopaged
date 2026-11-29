@@ -6,6 +6,12 @@
 
 Shopaged turns a shop's daily stock sheet into a short, explainable action list — what to clear, what to reorder, and a ready-to-send WhatsApp message or printable in-store poster. No login, no database, and no API key required for the core workflow.
 
+## Preview
+
+| Light mode                                               | Dark mode                                                    |
+| -------------------------------------------------------- | ------------------------------------------------------------ |
+| ![Shopaged dashboard in light mode](docs/screenshot.png) | ![Shopaged dashboard in dark mode](docs/screenshot-dark.png) |
+
 ---
 
 ## The problem it solves
@@ -69,8 +75,9 @@ Supporting calculations:
 
 - **Daily brief** — a four-line "short list" for the owner, generated from the same assessment.
 - **KPI snapshot** — value at risk, batches expiring in 5 days, dead stock, and restock units.
-- **Triage queue** — tabs for All, Expired, Expiring, Dead stock, Restock and Overstock, with search and sort.
+- **Triage queue** — tabs for All, Expired, Expiring, Dead stock, Restock and Overstock, with search, sort, and per-item **delete** buttons next to each card (with live announcements and one-click demo restore).
 - **Explainable cards** — stock, days to expiry, days of cover, retail value, and a concrete next action.
+- **Light & dark themes** — persistent top-right theme toggle (`localStorage` + `prefers-color-scheme`), while keeping the printable A4 poster on crisp white paper.
 - **Promo studio** — friendly/urgent/premium/Hinglish tones, 10–40% offer depth, dead-stock + fast-mover combo ideas, WhatsApp preview, supplier restock WhatsApp order, and a print-ready A4 poster with a client-side WhatsApp reservation QR code.
 - **CSV & Quick Add ingest** — quoted fields, CRLF, BOM, header aliases, strict per-row validation, 256 KB / 300-row caps, no partial imports, plus a **Quick add (paper slip)** form for single manual entries.
 - **CSV export** — triage columns plus formula-injection protection for spreadsheet apps.
@@ -86,7 +93,7 @@ Supporting calculations:
 - Plain custom CSS (no UI or icon library)
 - No database, no authentication, no client-side analytics
 
-The first-load JavaScript is about **118 kB**; the app has three production routes: `/`, `/api/promo`, and the icon.
+The first-load JavaScript is about **122 kB**; the app has three production routes: `/`, `/api/promo`, and the icon.
 
 ## Run locally
 
@@ -188,7 +195,7 @@ A Lighthouse 12 run against the production URL scored **100 Accessibility**, **9
 npm test
 ```
 
-**60 tests across 8 files:**
+**62 tests across 8 files:**
 
 - `tests/date.test.ts` — IST midnight rollover, impossible dates, whole-day counts.
 - `tests/triage.test.ts` — expiry boundaries, dead stock, restock math, overstock, severity ordering, store summaries.
@@ -196,7 +203,7 @@ npm test
 - `tests/qr.test.ts` — dependency-free QR matrix generation, finder/timing/dark-module checks, SVG path output.
 - `tests/csv.test.ts` — quoted commas, escaped quotes, BOM, header aliases, invalid dates, wrong column counts, row/byte caps, formula injection, negative day counts.
 - `tests/security.test.ts` — AI payload validation and rate-limit windows.
-- `tests/dashboard.test.tsx` — tabs, search, keyboard navigation, clipboard, print, Hinglish toggle, restock order copy, Quick Add entry, shop switching, CSV import.
+- `tests/dashboard.test.tsx` — tabs, search, keyboard navigation, clipboard, print, Hinglish toggle, restock order copy, Quick Add entry, item deletion, dark mode toggle, shop switching, CSV import.
 - `tests/a11y.test.tsx` — axe-core scan of the rendered dashboard in WhatsApp and poster views.
 
 The production build is also part of `npm run verify`.
@@ -226,20 +233,22 @@ app/
   globals.css           Design tokens, responsive layout, print styles
   api/promo/route.ts    Optional AI polish: validation, rate limit, timeout
 components/
-  Dashboard.tsx         Client orchestration and state
-  TriageBoard.tsx       Tabs, search, sort, accessible item cards
+  Dashboard.tsx         Client orchestration, theme toggle, item actions
+  TriageBoard.tsx       Tabs, search, sort, accessible cards + delete action
   PromoStudio.tsx       Channel, tone, discount, WhatsApp preview
-  PosterPreview.tsx     Printable A4 poster
-  ImportDialog.tsx      Native dialog, CSV preview, template download
+  PosterPreview.tsx     Printable A4 poster with WhatsApp QR
+  ImportDialog.tsx      Native dialog, CSV + Quick Add ingest, template
   KpiCards.tsx          Value-at-risk and stock snapshot
   RulesNote.tsx         Explainable thresholds
 lib/
   triage.ts             Deterministic rules engine
-  promo.ts              WhatsApp and poster copy generation
+  promo.ts              WhatsApp, combo, restock and poster copy
+  qr.ts                 Dependency-free QR SVG generator
   csv.ts                Safe parser, exporter, template
   ai-validation.ts      Server-side payload validation
   rate-limit.ts         In-memory AI route limiter
   sample-data.ts        Four demo shops
+docs/                   README screenshots (light & dark)
 tests/                  Vitest + Testing Library + axe-core
 scripts/                Repo size and secret scans
 ```

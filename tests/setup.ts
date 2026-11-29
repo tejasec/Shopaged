@@ -24,6 +24,23 @@ Object.defineProperty(navigator, "clipboard", {
   },
 });
 
+const memoryStorage = new Map<string, string>();
+Object.defineProperty(window, "localStorage", {
+  configurable: true,
+  value: {
+    getItem: (key: string) => memoryStorage.get(key) ?? null,
+    setItem: (key: string, value: string) => {
+      memoryStorage.set(key, String(value));
+    },
+    removeItem: (key: string) => {
+      memoryStorage.delete(key);
+    },
+    clear: () => {
+      memoryStorage.clear();
+    },
+  },
+});
+
 Object.defineProperty(window, "print", {
   configurable: true,
   value: vi.fn(),

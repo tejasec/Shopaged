@@ -291,7 +291,6 @@ p {
   text-decoration: none;
   white-space: nowrap;
   transition:
-    background-color 0.16s ease,
     border-color 0.16s ease,
     color 0.16s ease,
     box-shadow 0.16s ease,
@@ -836,7 +835,6 @@ p {
   font-size: 0.82rem;
   transition:
     border-color 0.15s ease,
-    background-color 0.15s ease,
     box-shadow 0.15s ease;
 }
 
@@ -946,12 +944,19 @@ p {
   gap: 10px;
 }
 
+.triage-row {
+  display: flex;
+  align-items: stretch;
+  gap: 8px;
+}
+
 .triage-card {
   position: relative;
   display: flex;
+  flex: 1;
+  min-width: 0;
   justify-content: space-between;
   gap: 14px;
-  width: 100%;
   padding: 14px 15px 14px 18px;
   border: 1px solid var(--line);
   border-radius: 15px;
@@ -959,7 +964,6 @@ p {
   text-align: left;
   overflow: hidden;
   transition:
-    background-color 0.16s ease,
     border-color 0.16s ease,
     box-shadow 0.16s ease,
     transform 0.16s ease;
@@ -1015,6 +1019,32 @@ p {
   box-shadow:
     inset 0 0 0 1px var(--brand-2),
     0 10px 24px -18px rgba(29, 78, 216, 0.45);
+}
+
+.triage-delete {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 44px;
+  border: 1px solid var(--line);
+  border-radius: 15px;
+  background: var(--surface-2);
+  color: var(--muted);
+  transition:
+    color 0.15s ease,
+    border-color 0.15s ease,
+    transform 0.12s ease;
+}
+
+.triage-delete:hover {
+  border-color: var(--danger);
+  background: var(--danger-soft);
+  color: var(--danger-ink);
+  transform: translateY(-1px);
+}
+
+.triage-delete:active {
+  transform: scale(0.96);
 }
 
 .triage-main {
@@ -1445,7 +1475,6 @@ p {
   font-size: 0.74rem;
   font-weight: 700;
   transition:
-    background-color 0.16s ease,
     color 0.16s ease,
     box-shadow 0.16s ease;
 }
@@ -2424,6 +2453,10 @@ p {
     flex: 1;
   }
 
+  .theme-toggle {
+    flex: 0 0 auto;
+  }
+
   .hero {
     padding-top: 30px;
   }
@@ -2707,4 +2740,190 @@ p {
   .print-sheet .poster-caption {
     display: none;
   }
+}
+
+/* ============================================================
+   Dark theme ([data-theme="dark"]) — WCAG AA Contrast
+   ============================================================ */
+html[data-theme="dark"] {
+  color-scheme: dark;
+  --paper: #0b1120;
+  --paper-2: #162033;
+  --surface: #111a2e;
+  --surface-2: #18233a;
+  --ink: #f1f5f9;
+  --ink-2: #cbd5e1;
+  --muted: #94a3b8;
+  --line: #26354f;
+  --line-strong: #384c6e;
+
+  --brand: #3b82f6;
+  --brand-2: #60a5fa;
+  --brand-deep: #1e3a8a;
+  --brand-soft: rgba(59, 130, 246, 0.2);
+  --brand-wash: rgba(59, 130, 246, 0.14);
+
+  --amber: #f59e0b;
+  --amber-bright: #fcd34d;
+  --amber-soft: rgba(245, 158, 11, 0.18);
+  --amber-ink: #fde68a;
+
+  --danger: #f87171;
+  --danger-soft: rgba(220, 38, 38, 0.2);
+  --danger-ink: #fecaca;
+
+  --expiry: #fb923c;
+  --expiry-soft: rgba(234, 88, 12, 0.2);
+  --expiry-ink: #fed7aa;
+
+  --dead: #a78bfa;
+  --dead-soft: rgba(124, 58, 237, 0.22);
+  --dead-ink: #ddd6fe;
+
+  --restock: #38bdf8;
+  --restock-soft: rgba(2, 132, 199, 0.22);
+  --restock-ink: #bae6fd;
+
+  --overstock: #f472b6;
+  --overstock-soft: rgba(219, 39, 119, 0.22);
+  --overstock-ink: #fbcfe8;
+
+  --emerald: #34d399;
+  --emerald-2: #10b981;
+  --emerald-soft: rgba(5, 150, 105, 0.22);
+  --emerald-ink: #a7f3d0;
+
+  --shadow: 0 2px 6px rgba(2, 6, 23, 0.45), 0 16px 32px -18px rgba(2, 6, 23, 0.7);
+  --shadow-lift: 0 6px 14px rgba(2, 6, 23, 0.55), 0 22px 42px -18px rgba(15, 23, 42, 0.85);
+}
+
+html[data-theme="dark"] body {
+  background-image:
+    radial-gradient(960px 440px at 6% -6%, rgba(59, 130, 246, 0.18), transparent 68%),
+    radial-gradient(760px 420px at 94% 2%, rgba(245, 158, 11, 0.1), transparent 68%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='28' viewBox='0 0 28 28'%3E%3Ccircle cx='1.5' cy='1.5' r='1' fill='%2360a5fa' fill-opacity='0.08'/%3E%3C/svg%3E");
+}
+
+html[data-theme="dark"] select option {
+  background: var(--surface);
+  color: var(--ink);
+}
+
+html[data-theme="dark"] .site-header {
+  background: rgba(11, 17, 32, 0.86);
+  box-shadow: 0 4px 20px -16px rgba(2, 6, 23, 0.8);
+}
+
+html[data-theme="dark"] .site-footer {
+  background: rgba(17, 26, 50, 0.8);
+}
+
+html[data-theme="dark"] .hero-copy .highlight,
+html[data-theme="dark"] .highlight {
+  color: #93c5fd;
+  background: linear-gradient(transparent 60%, rgba(245, 158, 11, 0.28) 60%);
+}
+
+html[data-theme="dark"] .soft-badge {
+  border-color: rgba(96, 165, 250, 0.35);
+  color: #bfdbfe;
+}
+
+html[data-theme="dark"] .range-field output {
+  color: #bfdbfe;
+}
+
+html[data-theme="dark"] .rules-foot code {
+  color: #93c5fd;
+}
+
+html[data-theme="dark"] .tone-0 {
+  color: #bfdbfe;
+}
+
+html[data-theme="dark"] .button-secondary:hover:not(:disabled),
+html[data-theme="dark"] .icon-button:hover {
+  color: #bfdbfe;
+}
+
+html[data-theme="dark"] .triage-card:hover {
+  background: #1d2a44;
+}
+
+html[data-theme="dark"] .search-wrap input:focus {
+  background: #0f172a;
+}
+
+html[data-theme="dark"] .segmented button:hover:not(.is-active) {
+  background: rgba(255, 255, 255, 0.08);
+}
+
+html[data-theme="dark"] .alert-banner,
+html[data-theme="dark"] .form-error {
+  border-color: rgba(248, 113, 113, 0.45);
+}
+
+html[data-theme="dark"] .notice {
+  border-color: rgba(251, 191, 36, 0.4);
+}
+
+html[data-theme="dark"] .combo-box {
+  border-color: rgba(167, 139, 250, 0.4);
+}
+
+html[data-theme="dark"] .combo-badge {
+  background: #111a2e;
+}
+
+html[data-theme="dark"] .phone-chat {
+  background-color: #0b141a;
+}
+
+html[data-theme="dark"] .bubble {
+  border-color: rgba(52, 211, 153, 0.25);
+  background: #18272e;
+}
+
+html[data-theme="dark"] .toast {
+  background: #1e293b;
+  color: #f8fafc;
+}
+
+/* Keep the in-store poster preview on crisp white paper for print accuracy. */
+html[data-theme="dark"] .poster {
+  background: #ffffff;
+  color: #0f172a;
+}
+
+html[data-theme="dark"] .poster-area,
+html[data-theme="dark"] .poster-subhead,
+html[data-theme="dark"] .poster-hours,
+html[data-theme="dark"] .poster-line-meta,
+html[data-theme="dark"] .poster-line-price s,
+html[data-theme="dark"] .poster-qr span {
+  color: #475569;
+}
+
+html[data-theme="dark"] .poster-empty {
+  color: #334155;
+  border-top-color: #cbd5e1;
+}
+
+html[data-theme="dark"] .poster-lines,
+html[data-theme="dark"] .poster-lines li {
+  border-color: #cbd5e1;
+}
+
+html[data-theme="dark"] .poster-combo {
+  background: #fef3c7;
+  color: #92400e;
+}
+
+html[data-theme="dark"] .poster-discount {
+  background: #fee2e2;
+  color: #991b1b;
+}
+
+html[data-theme="dark"] .poster-tag {
+  color: #1d4ed8;
 }

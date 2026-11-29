@@ -21,6 +21,7 @@ interface TriageBoardProps {
   onSortChange: (sort: SortKey) => void;
   selectedId: string | null;
   onSelect: (id: string) => void;
+  onDelete: (id: string) => void;
 }
 
 function categoryTone(category: string): number {
@@ -74,6 +75,7 @@ export function TriageBoard({
   onSortChange,
   selectedId,
   onSelect,
+  onDelete,
 }: TriageBoardProps) {
   const tabRefs = useRef<Array<HTMLButtonElement | null>>([]);
 
@@ -227,68 +229,80 @@ export function TriageBoard({
                 : Math.max(6, Math.min(100, (entry.daysToExpiry / 5) * 100));
               return (
                 <li key={entry.item.id}>
-                  <button
-                    type="button"
-                    data-status={entry.status}
-                    className={`triage-card status-card-${entry.status} ${selected ? "is-selected" : ""}`}
-                    aria-pressed={selected}
-                    onClick={() => onSelect(entry.item.id)}
-                  >
-                    <span className="triage-main">
-                      <span className="triage-top">
-                        <span
-                          className={`category-tile tone-${categoryTone(entry.item.category)}`}
-                          aria-hidden="true"
-                        >
-                          {categoryInitials(entry.item.category)}
-                        </span>
-                        <span className="triage-title">
-                          <span className="triage-name">{entry.item.name}</span>
-                          <span className="triage-sub">
-                            {entry.item.category} · {entry.item.batchCode}
+                  <div className="triage-row">
+                    <button
+                      type="button"
+                      data-status={entry.status}
+                      className={`triage-card status-card-${entry.status} ${selected ? "is-selected" : ""}`}
+                      aria-pressed={selected}
+                      onClick={() => onSelect(entry.item.id)}
+                    >
+                      <span className="triage-main">
+                        <span className="triage-top">
+                          <span
+                            className={`category-tile tone-${categoryTone(entry.item.category)}`}
+                            aria-hidden="true"
+                          >
+                            {categoryInitials(entry.item.category)}
+                          </span>
+                          <span className="triage-title">
+                            <span className="triage-name">{entry.item.name}</span>
+                            <span className="triage-sub">
+                              {entry.item.category} · {entry.item.batchCode}
+                            </span>
+                          </span>
+                          <span className={`status-chip status-${entry.status}`}>
+                            {entry.statusLabel}
                           </span>
                         </span>
-                        <span className={`status-chip status-${entry.status}`}>
-                          {entry.statusLabel}
+
+                        <span className="triage-metrics">
+                          <span>
+                            <strong>{formatNumber(entry.item.stock)}</strong> {entry.item.unit}{" "}
+                            left
+                          </span>
+                          <span>
+                            <strong>{expiryShort(entry.daysToExpiry)}</strong> to expiry
+                          </span>
+                          <span>
+                            <strong>{coverShort(entry.coverDays)}</strong> cover
+                          </span>
+                        </span>
+
+                        {(entry.flags.expiring || entry.flags.expired) && (
+                          <span className="expiry-track" aria-hidden="true">
+                            <span
+                              className={entry.flags.expired ? "is-expired" : ""}
+                              style={{ width: `${barWidth}%` }}
+                            />
+                          </span>
+                        )}
+
+                        <span className={`triage-action action-${entry.status}`}>
+                          <span className="action-label">{entry.actionLabel}</span>
+                          <span className="action-detail">{entry.actionDetail}</span>
                         </span>
                       </span>
 
-                      <span className="triage-metrics">
-                        <span>
-                          <strong>{formatNumber(entry.item.stock)}</strong> {entry.item.unit}{" "}
-                          left
-                        </span>
-                        <span>
-                          <strong>{expiryShort(entry.daysToExpiry)}</strong> to expiry
-                        </span>
-                        <span>
-                          <strong>{coverShort(entry.coverDays)}</strong> cover
+                      <span className="triage-side">
+                        <span className="triage-value">{formatINR(entry.retailValue)}</span>
+                        <span className="triage-value-label">retail value</span>
+                        <span className="triage-chevron" aria-hidden="true">
+                          <Icon name="arrow-right" size={16} />
                         </span>
                       </span>
+                    </button>
 
-                      {(entry.flags.expiring || entry.flags.expired) && (
-                        <span className="expiry-track" aria-hidden="true">
-                          <span
-                            className={entry.flags.expired ? "is-expired" : ""}
-                            style={{ width: `${barWidth}%` }}
-                          />
-                        </span>
-                      )}
-
-                      <span className={`triage-action action-${entry.status}`}>
-                        <span className="action-label">{entry.actionLabel}</span>
-                        <span className="action-detail">{entry.actionDetail}</span>
-                      </span>
-                    </span>
-
-                    <span className="triage-side">
-                      <span className="triage-value">{formatINR(entry.retailValue)}</span>
-                      <span className="triage-value-label">retail value</span>
-                      <span className="triage-chevron" aria-hidden="true">
-                        <Icon name="arrow-right" size={16} />
-                      </span>
-                    </span>
-                  </button>
+                    <button
+                      type="button"
+                      className="triage-delete"
+                      aria-label={`Delete ${entry.item.name}`}
+                      title={`Delete ${entry.item.name}`}
+                      onClick={() => onDelete(entry.item.id)}
+                    >
+                      <Icon name="trash" size={16} />
+                    </button>
+                  </div>
                 </li>
               );
             })}

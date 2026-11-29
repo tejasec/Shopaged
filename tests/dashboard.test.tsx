@@ -114,6 +114,34 @@ describe("Shopaged dashboard", () => {
     ).toBeInTheDocument();
   });
 
+  it("toggles dark mode from the top-right button", async () => {
+    const { user } = setup();
+    const toggle = screen.getByRole("button", { name: "Switch to dark mode" });
+    expect(toggle).toHaveAttribute("aria-pressed", "false");
+
+    await user.click(toggle);
+    expect(document.documentElement.dataset.theme).toBe("dark");
+    expect(screen.getByRole("button", { name: "Switch to light mode" })).toHaveAttribute(
+      "aria-pressed",
+      "true",
+    );
+
+    await user.click(screen.getByRole("button", { name: "Switch to light mode" }));
+    expect(document.documentElement.dataset.theme).toBe("light");
+  });
+
+  it("deletes any item from the triage queue via its delete button", async () => {
+    const { user } = setup();
+    const panel = screen.getByRole("tabpanel");
+    expect(within(panel).getByText("Amul Taaza Toned Milk 1L")).toBeInTheDocument();
+
+    await user.click(screen.getByRole("button", { name: "Delete Amul Taaza Toned Milk 1L" }));
+    expect(
+      await screen.findByText("Removed Amul Taaza Toned Milk 1L from triage."),
+    ).toBeInTheDocument();
+    expect(within(panel).queryByText("Amul Taaza Toned Milk 1L")).not.toBeInTheDocument();
+  });
+
   it("switches demo shops and resets the queue", async () => {
     const { user } = setup();
     await user.selectOptions(screen.getByLabelText("Demo shop"), "bakery");

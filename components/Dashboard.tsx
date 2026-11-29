@@ -41,6 +41,7 @@ export default function Dashboard({ initialStores, today }: DashboardProps) {
   const [aiState, setAiState] = useState<"idle" | "loading">("idle");
   const [importOpen, setImportOpen] = useState(false);
   const [toast, setToast] = useState("");
+  const [theme, setTheme] = useState<"light" | "dark">("light");
 
   const store = stores.find((entry) => entry.id === storeId) ?? stores[0];
   const assessment = useMemo(() => assessStore(store, today), [store, today]);
@@ -79,6 +80,34 @@ export default function Dashboard({ initialStores, today }: DashboardProps) {
     const timer = window.setTimeout(() => setToast(""), 4_000);
     return () => window.clearTimeout(timer);
   }, [toast]);
+
+  useEffect(() => {
+    try {
+      const saved = window.localStorage.getItem("shopaged-theme");
+      if (saved === "dark" || saved === "light") {
+        setTheme(saved);
+        return;
+      }
+      if (window.matchMedia("(prefers-color-scheme: dark)").matches) {
+        setTheme("dark");
+      }
+    } catch {
+      // Ignore storage access errors in restricted contexts.
+    }
+  }, []);
+
+  useEffect(() => {
+    document.documentElement.dataset.theme = theme;
+    try {
+      window.localStorage.setItem("shopaged-theme", theme);
+    } catch {
+      // Ignore storage access errors.
+    }
+  }, [theme]);
+
+  function toggleTheme() {
+    setTheme((prev) => (prev === "dark" ? "light" : "dark"));
+  }
 
   function announce(message: string) {
     setToast(message);
@@ -181,6 +210,21 @@ export default function Dashboard({ initialStores, today }: DashboardProps) {
     announce(`Added ${item.name}. Triage refreshed.`);
   }
 
+  function handleDeleteItem(id: string) {
+    const target = store.items.find((entry) => entry.id === id);
+    if (!target) return;
+    setStores((previous) =>
+      previous.map((entry) =>
+        entry.id === store.id
+          ? { ...entry, items: entry.items.filter((item) => item.id !== id) }
+          : entry,
+      ),
+    );
+    if (selectedId === id) setSelectedId(null);
+    setAiText(null);
+    announce(`Removed ${target.name} from triage.`);
+  }
+
   async function handleCopyRestock() {
     if (!restockOrder.text) return;
     const copied = await copyToClipboard(restockOrder.text);
@@ -252,6 +296,17 @@ export default function Dashboard({ initialStores, today }: DashboardProps) {
                 <Icon name="download" size={16} />
                 Export triage
               </button>
+              <button
+                type="button"
+                className="button button-secondary button-small header-button theme-toggle"
+                onClick={toggleTheme}
+                aria-pressed={theme === "dark"}
+                aria-label={theme === "dark" ? "Switch to light mode" : "Switch to dark mode"}
+                title={theme === "dark" ? "Switch to light mode" : "Switch to dark mode"}
+              >
+                <Icon name={theme === "dark" ? "sun" : "moon"} size={16} />
+                <span>{theme === "dark" ? "Light" : "Dark"}</span>
+              </button>
             </div>
           </div>
         </header>
@@ -319,6 +374,7 @@ export default function Dashboard({ initialStores, today }: DashboardProps) {
                 onSortChange={setSort}
                 selectedId={selectedId}
                 onSelect={(id) => setSelectedId(id === selectedId ? null : id)}
+                onDelete={handleDeleteItem}
               />
               <RulesNote />
             </div>
