@@ -2197,6 +2197,7 @@ p {
     margin: 10mm;
   }
 
+  html,
   body {
     background: #fff !important;
   }
@@ -2209,13 +2210,133 @@ p {
     display: block !important;
   }
 
+  /* Fill the A4 content box (190 × 277 mm) instead of printing a small card. */
   .print-sheet .poster {
-    width: 100%;
-    border: 2px solid var(--green);
+    display: flex;
+    flex-direction: column;
+    width: 190mm;
+    min-height: 276mm;
+    border: 3px solid var(--green);
     border-radius: 0;
     box-shadow: none;
     print-color-adjust: exact;
     -webkit-print-color-adjust: exact;
+  }
+
+  .print-sheet .poster-band {
+    gap: 2mm;
+    padding: 11mm 12mm 10mm;
+  }
+
+  .print-sheet .poster-kicker {
+    font-size: 10pt;
+    letter-spacing: 0.22em;
+  }
+
+  .print-sheet .poster-brand {
+    font-size: 25pt;
+    line-height: 1.1;
+  }
+
+  .print-sheet .poster-body {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    padding: 10mm 12mm 12mm;
+  }
+
+  .print-sheet .poster-area {
+    margin-bottom: 5mm;
+    font-size: 8.5pt;
+    letter-spacing: 0.1em;
+  }
+
+  .print-sheet .poster-headline {
+    margin-bottom: 3mm;
+    font-size: 36pt;
+    line-height: 1.02;
+  }
+
+  .print-sheet .poster-subhead {
+    margin-bottom: 8mm;
+    font-size: 12pt;
+    line-height: 1.35;
+  }
+
+  .print-sheet .poster-lines {
+    flex: 1;
+    gap: 0;
+    padding-top: 0;
+    border-top: 2px dashed var(--line-strong);
+  }
+
+  .print-sheet .poster-lines li {
+    flex: 1;
+    align-content: center;
+    gap: 1mm 8mm;
+    padding: 3mm 0;
+    border-bottom: 1px dotted var(--line-strong);
+  }
+
+  .print-sheet .poster-lines li:last-child {
+    border-bottom: 0;
+  }
+
+  .print-sheet .poster-line-name {
+    font-size: 17pt;
+    line-height: 1.15;
+  }
+
+  .print-sheet .poster-line-price {
+    gap: 3mm;
+  }
+
+  .print-sheet .poster-line-price strong {
+    font-size: 21pt;
+  }
+
+  .print-sheet .poster-line-price s {
+    font-size: 12pt;
+  }
+
+  .print-sheet .poster-discount {
+    padding: 1mm 2.5mm;
+    border-radius: 1.5mm;
+    font-size: 10pt;
+  }
+
+  .print-sheet .poster-line-meta {
+    margin-top: 1mm;
+    font-size: 8.5pt;
+    letter-spacing: 0.08em;
+  }
+
+  .print-sheet .poster-empty {
+    flex: 1;
+    padding-top: 8mm;
+    font-size: 14pt;
+    line-height: 1.5;
+  }
+
+  .print-sheet .poster-foot {
+    margin-top: 6mm;
+    padding-top: 5mm;
+    border-top: 3px solid var(--green);
+  }
+
+  .print-sheet .poster-address {
+    margin-bottom: 2mm;
+    font-size: 11pt;
+  }
+
+  .print-sheet .poster-hours {
+    font-size: 9.5pt;
+  }
+
+  .print-sheet .poster-tag {
+    margin-top: 4mm;
+    font-size: 9pt;
+    letter-spacing: 0.18em;
   }
 
   .print-sheet .poster-caption {
