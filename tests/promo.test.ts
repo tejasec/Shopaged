@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { addDaysISO } from "@/lib/date";
 import { assessItem, assessStore } from "@/lib/triage";
-import { buildPromo } from "@/lib/promo";
+import { buildPromo, buildSupplierRestockMessage } from "@/lib/promo";
 import { getSampleStore } from "@/lib/sample-data";
 import type { InventoryItem, Store } from "@/lib/types";
 
@@ -142,5 +142,27 @@ describe("promo generation", () => {
     expect(deep.posterText).toContain(store.name.toUpperCase());
     expect(deep.posterText).toContain("was");
     expect(deep.posterText).toContain(store.address);
+  });
+
+  it("supports Hinglish tone, dead-stock + fast-mover combos, and supplier restock orders", () => {
+    const store = getSampleStore(TODAY, "kirana");
+    const assessment = assessStore(store, TODAY);
+    const promo = buildPromo({
+      store,
+      assessments: assessment.items,
+      tone: "hinglish",
+      discount: 25,
+    });
+
+    expect(promo.headline).toContain("taaza neighborhood deal");
+    expect(promo.whatsappText).toContain("Stock khatam hone tak");
+    expect(promo.comboHint).toContain("Combo: Buy");
+    expect(promo.whatsappText).toContain("Combo:");
+
+    const restock = buildSupplierRestockMessage(store, assessment.items);
+    expect(restock.skuCount).toBeGreaterThan(0);
+    expect(restock.totalUnits).toBeGreaterThan(0);
+    expect(restock.text).toContain("Restock Order");
+    expect(restock.text).toContain(store.name);
   });
 });

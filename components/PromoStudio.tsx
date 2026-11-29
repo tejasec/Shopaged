@@ -14,6 +14,7 @@ import { PosterPreview } from "./PosterPreview";
 interface PromoStudioProps {
   store: Store;
   promo: PromoContent;
+  restockOrder: { text: string; skuCount: number; totalUnits: number };
   selected: TriageAssessment | null;
   selectedEligible: boolean;
   tone: PromoTone;
@@ -27,12 +28,14 @@ interface PromoStudioProps {
   onPolish: () => void;
   onResetAi: () => void;
   onCopy: () => void;
+  onCopyRestock: () => void;
   onPrint: () => void;
 }
 
 export function PromoStudio({
   store,
   promo,
+  restockOrder,
   selected,
   selectedEligible,
   tone,
@@ -46,10 +49,12 @@ export function PromoStudio({
   onPolish,
   onResetAi,
   onCopy,
+  onCopyRestock,
   onPrint,
 }: PromoStudioProps) {
   const displayText = aiText ?? promo.whatsappText;
   const whatsappHref = `https://wa.me/?text=${encodeURIComponent(displayText)}`;
+  const restockHref = `https://wa.me/?text=${encodeURIComponent(restockOrder.text)}`;
 
   const selectedNotice = (() => {
     if (!selected) return null;
@@ -122,6 +127,7 @@ export function PromoStudio({
             <option value="friendly">Friendly</option>
             <option value="urgent">Urgent</option>
             <option value="premium">Premium</option>
+            <option value="hinglish">Hinglish (Local)</option>
           </select>
         </label>
 
@@ -224,6 +230,46 @@ export function PromoStudio({
         Optional AI polish uses a server-side key. Without one, the local template works exactly
         as shown. Nothing is uploaded until you click.
       </p>
+
+      {promo.comboHint && (
+        <div className="combo-box" aria-label="Dead-stock and fast-mover combo idea">
+          <span className="combo-badge">Combo idea</span>
+          <p>{promo.comboHint}</p>
+        </div>
+      )}
+
+      {restockOrder.skuCount > 0 && (
+        <div className="restock-box" aria-label="Supplier restock WhatsApp order">
+          <div className="restock-box-head">
+            <div>
+              <strong>Supplier restock order</strong>
+              <p>
+                {restockOrder.skuCount} low-stock {restockOrder.skuCount === 1 ? "SKU" : "SKUs"}{" "}
+                · {restockOrder.totalUnits} units to reorder
+              </p>
+            </div>
+          </div>
+          <div className="restock-box-actions">
+            <button
+              type="button"
+              className="button button-secondary button-small"
+              onClick={onCopyRestock}
+            >
+              <Icon name="copy" size={16} />
+              Copy order
+            </button>
+            <a
+              className="button button-secondary button-small"
+              href={restockHref}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <Icon name="phone" size={16} />
+              Order via WhatsApp
+            </a>
+          </div>
+        </div>
+      )}
     </section>
   );
 }

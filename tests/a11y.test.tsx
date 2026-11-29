@@ -1,4 +1,5 @@
-import { render } from "@testing-library/react";
+import { render, screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import axe from "axe-core";
 import { describe, expect, it } from "vitest";
 import Dashboard from "@/components/Dashboard";
@@ -25,9 +26,13 @@ async function expectNoViolations(container: HTMLElement) {
 
 describe("accessibility", () => {
   it("dashboard has no detectable WCAG A/AA violations", async () => {
+    const user = userEvent.setup();
     const { container } = render(
       <Dashboard initialStores={buildSampleStores(TODAY)} today={TODAY} />,
     );
+    await expectNoViolations(container);
+
+    await user.click(screen.getByRole("button", { name: "In-store poster" }));
     await expectNoViolations(container);
   });
 });

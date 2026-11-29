@@ -71,8 +71,8 @@ Supporting calculations:
 - **KPI snapshot** — value at risk, batches expiring in 5 days, dead stock, and restock units.
 - **Triage queue** — tabs for All, Expired, Expiring, Dead stock, Restock and Overstock, with search and sort.
 - **Explainable cards** — stock, days to expiry, days of cover, retail value, and a concrete next action.
-- **Promo studio** — friendly/urgent/premium tone, 10–40% offer depth, WhatsApp preview, and a print-ready A4 poster.
-- **CSV import** — quoted fields, CRLF, BOM, header aliases, strict per-row validation, 256 KB / 300-row caps, and no partial imports.
+- **Promo studio** — friendly/urgent/premium/Hinglish tones, 10–40% offer depth, dead-stock + fast-mover combo ideas, WhatsApp preview, supplier restock WhatsApp order, and a print-ready A4 poster with a client-side WhatsApp reservation QR code.
+- **CSV & Quick Add ingest** — quoted fields, CRLF, BOM, header aliases, strict per-row validation, 256 KB / 300-row caps, no partial imports, plus a **Quick add (paper slip)** form for single manual entries.
 - **CSV export** — triage columns plus formula-injection protection for spreadsheet apps.
 - **Four demo shops** — grocery, bakery, pharmacy and boutique, with expiry dates generated relative to today.
 - **Optional AI polish** — a server-side route with payload validation, rate limiting, a 9-second timeout, and a template fallback.
@@ -188,15 +188,16 @@ A Lighthouse 12 run against the production URL scored **100 Accessibility**, **9
 npm test
 ```
 
-**56 tests across 7 files:**
+**60 tests across 8 files:**
 
 - `tests/date.test.ts` — IST midnight rollover, impossible dates, whole-day counts.
 - `tests/triage.test.ts` — expiry boundaries, dead stock, restock math, overstock, severity ordering, store summaries.
-- `tests/promo.test.ts` — item selection, pinned items, expired/low-stock exclusion, all-clear fallback, discount clamping, poster text.
+- `tests/promo.test.ts` — item selection, pinned items, expired/low-stock exclusion, Hinglish tone, dead-stock combos, supplier restock WhatsApp order, all-clear fallback, discount clamping, poster text.
+- `tests/qr.test.ts` — dependency-free QR matrix generation, finder/timing/dark-module checks, SVG path output.
 - `tests/csv.test.ts` — quoted commas, escaped quotes, BOM, header aliases, invalid dates, wrong column counts, row/byte caps, formula injection, negative day counts.
 - `tests/security.test.ts` — AI payload validation and rate-limit windows.
-- `tests/dashboard.test.tsx` — tabs, search, keyboard navigation, clipboard, print, shop switching, CSV import.
-- `tests/a11y.test.tsx` — axe-core scan of the rendered dashboard.
+- `tests/dashboard.test.tsx` — tabs, search, keyboard navigation, clipboard, print, Hinglish toggle, restock order copy, Quick Add entry, shop switching, CSV import.
+- `tests/a11y.test.tsx` — axe-core scan of the rendered dashboard in WhatsApp and poster views.
 
 The production build is also part of `npm run verify`.
 

@@ -77,7 +77,7 @@ export interface StoreAssessment {
   brief: string[];
 }
 
-export type PromoTone = "friendly" | "urgent" | "premium";
+export type PromoTone = "friendly" | "urgent" | "premium" | "hinglish";
 export type PromoChannel = "whatsapp" | "poster";
 export type TriageTab = "all" | "expired" | "expiring" | "dead" | "low" | "overstock";
 export type SortKey = "priority" | "value" | "expiry" | "name";
@@ -96,6 +96,7 @@ export interface PromoContent {
   headline: string;
   subhead: string;
   lines: PromoLine[];
+  comboHint: string | null;
   footer: string;
   whatsappText: string;
   posterText: string;

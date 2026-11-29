@@ -25,7 +25,7 @@ export interface ValidationResult {
   errors: string[];
 }
 
-const TONES = new Set<PromoTone>(["friendly", "urgent", "premium"]);
+const TONES = new Set<PromoTone>(["friendly", "urgent", "premium", "hinglish"]);
 const CHANNELS = new Set<PromoChannel>(["whatsapp", "poster"]);
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -62,7 +62,9 @@ export function validateAiPromoRequest(body: unknown): ValidationResult {
 
   const tone = typeof body.tone === "string" ? body.tone : "";
   const channel = typeof body.channel === "string" ? body.channel : "";
-  if (!TONES.has(tone as PromoTone)) errors.push("tone must be friendly, urgent or premium.");
+  if (!TONES.has(tone as PromoTone)) {
+    errors.push("tone must be friendly, urgent, premium or hinglish.");
+  }
   if (!CHANNELS.has(channel as PromoChannel))
     errors.push("channel must be whatsapp or poster.");
 

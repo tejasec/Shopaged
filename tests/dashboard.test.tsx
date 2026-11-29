@@ -82,10 +82,36 @@ describe("Shopaged dashboard", () => {
   it("switches to the print poster and calls print", async () => {
     const { user } = setup();
     await user.click(screen.getByRole("button", { name: "In-store poster" }));
-    expect(screen.getByText("A4 preview · print styles included")).toBeInTheDocument();
+    expect(screen.getByText(/A4 preview/i)).toBeInTheDocument();
+    expect(
+      screen.getByRole("img", { name: /QR code to reserve at Anand Kirana/i }),
+    ).toBeInTheDocument();
 
     await user.click(screen.getByRole("button", { name: "Print poster" }));
     expect(window.print).toHaveBeenCalledTimes(1);
+  });
+
+  it("supports Hinglish tone, supplier restock WhatsApp order, and Quick Add paper slip", async () => {
+    const { user } = setup();
+    const writeText = vi.spyOn(navigator.clipboard, "writeText").mockResolvedValue(undefined);
+
+    await user.selectOptions(screen.getByLabelText("Tone"), "hinglish");
+    const waPreview = screen.getByRole("group", { name: "WhatsApp message preview" });
+    expect(within(waPreview).getByText(/Aaj ki taaza neighborhood deal/)).toBeInTheDocument();
+
+    await user.click(screen.getByRole("button", { name: "Copy order" }));
+    expect(writeText).toHaveBeenCalled();
+    expect(String(writeText.mock.calls.at(-1)?.[0])).toContain("Restock Order");
+
+    await user.click(screen.getByRole("button", { name: "Import CSV" }));
+    await user.click(screen.getByRole("button", { name: "Quick add (paper slip)" }));
+    await user.type(screen.getByLabelText("Product name"), "Quick Paneer 200g");
+    await user.click(screen.getByRole("button", { name: "Add to triage" }));
+
+    expect(await screen.findByText(/Added Quick Paneer 200g/i)).toBeInTheDocument();
+    expect(
+      within(screen.getByRole("tabpanel")).getByText("Quick Paneer 200g"),
+    ).toBeInTheDocument();
   });
 
   it("switches demo shops and resets the queue", async () => {

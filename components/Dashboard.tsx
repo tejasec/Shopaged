@@ -4,7 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import { copyToClipboard, downloadTextFile } from "@/lib/download";
 import { formatDateLong } from "@/lib/date";
 import { itemsToCsv } from "@/lib/csv";
-import { buildPromo, getPromoEligible } from "@/lib/promo";
+import { buildPromo, buildSupplierRestockMessage, getPromoEligible } from "@/lib/promo";
 import { assessStore } from "@/lib/triage";
 import type {
   InventoryItem,
@@ -61,6 +61,11 @@ export default function Dashboard({ initialStores, today }: DashboardProps) {
         selectedId,
       }),
     [store, assessment.items, tone, discount, selectedId],
+  );
+
+  const restockOrder = useMemo(
+    () => buildSupplierRestockMessage(store, assessment.items),
+    [store, assessment.items],
   );
 
   const displayText = aiText ?? promo.whatsappText;
@@ -161,6 +166,29 @@ export default function Dashboard({ initialStores, today }: DashboardProps) {
     setQuery("");
     setAiText(null);
     announce(`${items.length} products imported. Triage refreshed.`);
+  }
+
+  function handleAddQuickItem(item: InventoryItem) {
+    setStores((previous) =>
+      previous.map((entry) =>
+        entry.id === store.id ? { ...entry, items: [item, ...entry.items] } : entry,
+      ),
+    );
+    setSelectedId(item.id);
+    setTab("all");
+    setQuery("");
+    setAiText(null);
+    announce(`Added ${item.name}. Triage refreshed.`);
+  }
+
+  async function handleCopyRestock() {
+    if (!restockOrder.text) return;
+    const copied = await copyToClipboard(restockOrder.text);
+    announce(
+      copied
+        ? "Supplier restock order copied — paste it into WhatsApp."
+        : "Copy failed. Use Order via WhatsApp instead.",
+    );
   }
 
   function handleResetDemo() {
@@ -299,6 +327,7 @@ export default function Dashboard({ initialStores, today }: DashboardProps) {
               <PromoStudio
                 store={store}
                 promo={promo}
+                restockOrder={restockOrder}
                 selected={selected}
                 selectedEligible={selectedEligible}
                 tone={tone}
@@ -312,6 +341,7 @@ export default function Dashboard({ initialStores, today }: DashboardProps) {
                 onPolish={() => void handlePolish()}
                 onResetAi={() => setAiText(null)}
                 onCopy={() => void handleCopy()}
+                onCopyRestock={() => void handleCopyRestock()}
                 onPrint={() => window.print()}
               />
             </div>
@@ -349,6 +379,7 @@ export default function Dashboard({ initialStores, today }: DashboardProps) {
           open={importOpen}
           onClose={() => setImportOpen(false)}
           onApply={handleApplyImport}
+          onAddItem={handleAddQuickItem}
           today={today}
           storeName={store.name}
         />

@@ -2,21 +2,37 @@ import { formatDateShort } from "./date";
 import { formatINR } from "./format";
 import type { PromoContent, PromoLine, PromoTone, Store, TriageAssessment } from "./types";
 
-const TONE_COPY: Record<PromoTone, { headline: string; subhead: string; emoji: string }> = {
+const TONE_COPY: Record<
+  PromoTone,
+  { headline: string; subhead: string; emoji: string; cta: string; footer: string }
+> = {
   friendly: {
     headline: "Fresh picks, neighborhood prices",
     subhead: "A little love for your local shop today.",
     emoji: "🧺",
+    cta: "Reply to reserve · walk-ins welcome",
+    footer: "While stocks last · Prices in ₹",
   },
   urgent: {
     headline: "Today only — clear the shelf, not the quality",
     subhead: "Limited batches. First come, first served.",
     emoji: "⏳",
+    cta: "Reply now to hold your pack · walk-ins welcome",
+    footer: "While stocks last · Prices in ₹",
   },
   premium: {
     headline: "Handpicked for your table",
     subhead: "Small-batch finds from around the corner.",
     emoji: "✨",
+    cta: "Reply to reserve · walk-ins welcome",
+    footer: "While stocks last · Prices in ₹",
+  },
+  hinglish: {
+    headline: "Aaj ki taaza neighborhood deal",
+    subhead: "Fresh bachat aapke pados ki dukaan se.",
+    emoji: "🛍️",
+    cta: "Order ke liye reply karein · aaj hi le jaayein",
+    footer: "Stock khatam hone tak · Daam ₹ mein",
   },
 };
 
@@ -58,6 +74,64 @@ function expiryLabel(entry: TriageAssessment): string {
   return "this week only";
 }
 
+function buildComboHint(
+  assessments: TriageAssessment[],
+  percent: number,
+  selectedId?: string | null,
+): string | null {
+  const deadCandidates = assessments.filter((entry) => entry.flags.deadStock);
+  if (deadCandidates.length === 0) return null;
+
+  const pinnedDead = selectedId
+    ? deadCandidates.find((entry) => entry.item.id === selectedId)
+    : undefined;
+  const deadItem = pinnedDead ?? deadCandidates[0];
+
+  const fastMover = [...assessments]
+    .filter(
+      (entry) =>
+        entry.item.id !== deadItem.item.id &&
+        !entry.flags.expired &&
+        entry.item.stock > 0 &&
+        entry.item.unitsSold30d > 0,
+    )
+    .sort((a, b) => b.item.unitsSold30d - a.item.unitsSold30d)[0];
+
+  if (!fastMover) return null;
+  return `Combo: Buy ${fastMover.item.name} + get ${deadItem.item.name} at ${percent}% off`;
+}
+
+/** Builds a WhatsApp order message for low-stock SKUs to send to a wholesale supplier. */
+export function buildSupplierRestockMessage(
+  store: Store,
+  assessments: TriageAssessment[],
+): { text: string; skuCount: number; totalUnits: number } {
+  const restockItems = assessments.filter((entry) => entry.flags.lowStock);
+  if (restockItems.length === 0) {
+    return { text: "", skuCount: 0, totalUnits: 0 };
+  }
+
+  const totalUnits = restockItems.reduce((sum, entry) => sum + entry.reorderQty, 0);
+  const lines = restockItems
+    .slice(0, 8)
+    .map(
+      (entry) =>
+        `• ${entry.item.name} (${entry.item.batchCode}) — order ${entry.reorderQty} ${entry.item.unit} (${entry.item.stock} left)`,
+    );
+
+  const text = [
+    `*Restock Order — ${store.name}* (${store.area})`,
+    "Hi, please confirm stock & delivery for:",
+    "",
+    ...lines,
+    "",
+    `Total: ${restockItems.length} SKUs · ${totalUnits} units`,
+    `Deliver to: ${store.address} (${store.hours})`,
+  ].join("\n");
+
+  return { text, skuCount: restockItems.length, totalUnits };
+}
+
 export interface PromoOptions {
   store: Store;
   assessments: TriageAssessment[];
@@ -76,16 +150,21 @@ export function buildPromo({
   const chosen = selectPromoItems(assessments, selectedId);
   const percent = clampDiscount(discount);
   const copy = TONE_COPY[tone];
-  const footer = "While stocks last · Prices in ₹";
+  const footer = copy.footer;
+  const comboHint = buildComboHint(assessments, percent, selectedId);
 
   if (chosen.length === 0) {
-    const headline = "Everything looks fresh today";
-    const subhead = "No urgent batches on the shelf — come say hello.";
+    const headline =
+      tone === "hinglish" ? "Aaj sab kuch fresh aur ready hai" : "Everything looks fresh today";
+    const subhead =
+      tone === "hinglish"
+        ? "Koi urgent clearance nahi — aaj ke fresh picks ke liye aaiye."
+        : "No urgent batches on the shelf — come say hello.";
     const whatsappText = [
       `*${store.name}* · ${store.area}`,
       headline,
       "",
-      `${store.tagline} Drop by for today's fresh picks.`,
+      `${store.tagline} ${tone === "hinglish" ? "Aaj ke fresh picks ke liye visit karein." : "Drop by for today's fresh picks."}`,
       "",
       `📍 ${store.address}`,
       `🕒 ${store.hours}`,
@@ -102,6 +181,7 @@ export function buildPromo({
       headline,
       subhead,
       lines: [],
+      comboHint: null,
       footer,
       whatsappText,
       posterText,
@@ -133,16 +213,22 @@ export function buildPromo({
       `• ${line.name} — ${formatINR(line.offerPrice)} (was ${formatINR(line.price)}) · ${line.discount}% off · ${line.expiryLabel}`,
   );
 
+  const selectedDead = selectedId
+    ? assessments.some((entry) => entry.item.id === selectedId && entry.flags.deadStock)
+    : false;
+  const includeComboInCopy = comboHint && (selectedDead || tone === "hinglish");
+
   const whatsappText = [
     `*${store.name}* · ${store.area}`,
     `${headline} ${copy.emoji}`,
     "",
     ...whatsappLines,
+    ...(includeComboInCopy ? ["", `🎁 ${comboHint}`] : []),
     "",
     footer,
     `📍 ${store.address}`,
     `🕒 ${store.hours}`,
-    "Reply to reserve · walk-ins welcome",
+    copy.cta,
   ].join("\n");
 
   const posterLines = lines.map(
@@ -156,6 +242,7 @@ export function buildPromo({
     subhead,
     "",
     ...posterLines,
+    ...(includeComboInCopy ? ["", comboHint] : []),
     "",
     `${store.address} · ${store.hours}`,
     footer,
@@ -165,6 +252,7 @@ export function buildPromo({
     headline,
     subhead,
     lines,
+    comboHint,
     footer,
     whatsappText,
     posterText,

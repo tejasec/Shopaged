@@ -73,8 +73,13 @@ export async function POST(request: Request) {
     "Keep it under 700 characters. Use ₹ for prices and short line breaks. WhatsApp *bold* is allowed.",
   ].join(" ");
 
+  const toneGuidance =
+    tone === "hinglish"
+      ? "Write in natural bilingual Hinglish (Roman Hindi + English) suited for an Indian neighborhood shop."
+      : `Write in a ${tone} tone.`;
+
   const userPrompt = [
-    `Write a ${tone} ${channel} promotion for this shop.`,
+    `Write a ${channel} promotion for this shop. ${toneGuidance}`,
     "Mention every listed item once, with its offer price and expiry note. End with the shop address, hours and a walk-in invitation.",
     "Facts:",
     JSON.stringify({ storeName, area, address, hours, lines }),

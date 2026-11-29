@@ -48,6 +48,12 @@ describe("AI promo payload validation", () => {
     expect(result.errors.join(" ")).toMatch(/channel must be/);
   });
 
+  it("accepts the hinglish tone", () => {
+    const result = validateAiPromoRequest({ ...validBody, tone: "hinglish" });
+    expect(result.ok).toBe(true);
+    expect(result.data?.tone).toBe("hinglish");
+  });
+
   it("rejects an offer price above the shelf price", () => {
     const result = validateAiPromoRequest({
       ...validBody,

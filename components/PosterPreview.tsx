@@ -1,4 +1,6 @@
+import { useMemo } from "react";
 import { formatINR } from "@/lib/format";
+import { generateQrMatrix, qrMatrixToSvgPath } from "@/lib/qr";
 import type { PromoContent, Store } from "@/lib/types";
 
 interface PosterPreviewProps {
@@ -14,6 +16,14 @@ export function PosterPreview({
   id = "promo-poster",
   showCaption = true,
 }: PosterPreviewProps) {
+  const { qrSize, qrPath } = useMemo(() => {
+    const reserveUrl = `https://wa.me/?text=${encodeURIComponent(
+      `Hi ${store.name}, I'd like to reserve today's offer!`,
+    )}`;
+    const matrix = generateQrMatrix(reserveUrl);
+    return { qrSize: matrix.size, qrPath: qrMatrixToSvgPath(matrix) };
+  }, [store.name]);
+
   return (
     <div className="poster-wrap">
       <article
@@ -53,14 +63,37 @@ export function PosterPreview({
             </p>
           )}
 
-          <div className="poster-foot">
-            <p className="poster-address">{store.address}</p>
-            <p className="poster-hours">{store.hours} · While stocks last</p>
-            <p className="poster-tag">Fresh · Local · Yours</p>
+          {promo.comboHint && <p className="poster-combo">{promo.comboHint}</p>}
+
+          <div className="poster-foot poster-foot-row">
+            <div className="poster-foot-info">
+              <p className="poster-address">{store.address}</p>
+              <p className="poster-hours">{store.hours} · While stocks last</p>
+              <p className="poster-tag">Fresh · Local · Yours</p>
+            </div>
+            <div
+              className="poster-qr"
+              aria-label={`WhatsApp reservation QR code for ${store.name}`}
+            >
+              <svg
+                width="68"
+                height="68"
+                viewBox={`-2 -2 ${qrSize + 4} ${qrSize + 4}`}
+                role="img"
+                aria-label={`QR code to reserve at ${store.name} on WhatsApp`}
+                shapeRendering="crispEdges"
+              >
+                <rect x={-2} y={-2} width={qrSize + 4} height={qrSize + 4} fill="#ffffff" />
+                <path d={qrPath} fill="#0f172a" />
+              </svg>
+              <span>Scan to reserve</span>
+            </div>
           </div>
         </div>
       </article>
-      {showCaption && <p className="poster-caption">A4 preview · print styles included</p>}
+      {showCaption && (
+        <p className="poster-caption">A4 preview · print styles + WhatsApp QR included</p>
+      )}
     </div>
   );
 }
