@@ -6,6 +6,7 @@ import type {
   StoreAssessment,
   StoreCounts,
   TriageAssessment,
+  TriageRulesConfig,
   TriageStatus,
 } from "./types";
 
@@ -13,13 +14,13 @@ import type {
  * Deterministic triage rules. These are intentionally simple, explainable and
  * testable: no model call is needed to decide what is expiring, dead or low.
  */
-export const TRIAGE_RULES = {
+export const TRIAGE_RULES: TriageRulesConfig = {
   criticalExpiryDays: 2,
   expiringDays: 5,
   deadStockDays: 21,
   overstockCoverDays: 45,
   reorderHorizonDays: 7,
-} as const;
+};
 
 const STATUS_LABELS: Record<TriageStatus, string> = {
   expired: "Expired",
@@ -45,7 +46,11 @@ function pickStatus(flags: TriageAssessment["flags"]): TriageStatus {
   return "healthy";
 }
 
-export function assessItem(item: InventoryItem, today: string): TriageAssessment {
+export function assessItem(
+  item: InventoryItem,
+  today: string,
+  rules: TriageRulesConfig = TRIAGE_RULES,
+): TriageAssessment {
   const daysToExpiry = daysUntil(item.expiryDate, today);
   const safeDays = Number.isFinite(daysToExpiry) ? daysToExpiry : 3650;
   const velocity = Math.max(0, item.unitsSold30d) / 30;
@@ -53,28 +58,23 @@ export function assessItem(item: InventoryItem, today: string): TriageAssessment
     velocity > 0 ? item.stock / velocity : item.stock === 0 ? 0 : Number.POSITIVE_INFINITY;
 
   const expired = safeDays <= 0;
-  const expiringCritical = safeDays > 0 && safeDays <= TRIAGE_RULES.criticalExpiryDays;
-  const expiring = safeDays > 0 && safeDays <= TRIAGE_RULES.expiringDays;
+  const expiringCritical = safeDays > 0 && safeDays <= rules.criticalExpiryDays;
+  const expiring = safeDays > 0 && safeDays <= rules.expiringDays;
   const lowStock = item.stock === 0 || (velocity > 0 && coverDays <= item.leadTimeDays);
   const deadStock =
-    !expired &&
-    !expiring &&
-    item.stock > 0 &&
-    item.daysSinceLastSale >= TRIAGE_RULES.deadStockDays;
+    !expired && !expiring && item.stock > 0 && item.daysSinceLastSale >= rules.deadStockDays;
   const overstock =
     !expired &&
     !expiring &&
     !deadStock &&
     item.stock > 0 &&
     velocity > 0 &&
-    coverDays > TRIAGE_RULES.overstockCoverDays;
+    coverDays > rules.overstockCoverDays;
 
   const reorderQty = lowStock
     ? Math.max(
         1,
-        Math.ceil(
-          velocity * (item.leadTimeDays + TRIAGE_RULES.reorderHorizonDays) - item.stock,
-        ),
+        Math.ceil(velocity * (item.leadTimeDays + rules.reorderHorizonDays) - item.stock),
       )
     : 0;
 
@@ -155,9 +155,13 @@ export function assessItem(item: InventoryItem, today: string): TriageAssessment
   };
 }
 
-export function assessStore(store: Store, today: string): StoreAssessment {
+export function assessStore(
+  store: Store,
+  today: string,
+  rules: TriageRulesConfig = TRIAGE_RULES,
+): StoreAssessment {
   const items = store.items
-    .map((item) => assessItem(item, today))
+    .map((item) => assessItem(item, today, rules))
     .sort(
       (a, b) =>
         b.severity - a.severity ||
@@ -189,6 +193,23 @@ export function assessStore(store: Store, today: string): StoreAssessment {
   const restockUnits = items
     .filter((entry) => entry.flags.lowStock)
     .reduce((sum, entry) => sum + entry.reorderQty, 0);
+  const recoverableCash = items
+    .filter((entry) => entry.flags.expiring || entry.flags.deadStock || entry.flags.overstock)
+    .reduce(
+      (sum, entry) => sum + Math.round(entry.retailValue * (1 - entry.suggestedDiscount / 100)),
+      0,
+    );
+
+  const total = Math.max(1, items.length);
+  const penalty =
+    (counts.expired * 35 +
+      counts.expiring * 22 +
+      counts.lowStock * 20 +
+      counts.deadStock * 18 +
+      counts.overstock * 10) /
+    total;
+  const healthScore =
+    items.length === 0 ? 100 : Math.max(0, Math.min(100, Math.round(100 - penalty * 3)));
 
   const brief: string[] = [];
   const expiredTop = items.find((entry) => entry.flags.expired);
@@ -201,7 +222,7 @@ export function assessStore(store: Store, today: string): StoreAssessment {
   const expiringTop = items.find((entry) => entry.flags.expiring);
   if (counts.expiring > 0 && expiringTop) {
     brief.push(
-      `${formatNumber(counts.expiring)} ${counts.expiring === 1 ? "batch expires" : "batches expire"} within 5 days (${formatINR(expiringValue)} retail). Lead with ${expiringTop.item.name}.`,
+      `${formatNumber(counts.expiring)} ${counts.expiring === 1 ? "batch expires" : "batches expire"} within ${rules.expiringDays} days (${formatINR(expiringValue)} retail). Lead with ${expiringTop.item.name}.`,
     );
   }
 
@@ -243,6 +264,8 @@ export function assessStore(store: Store, today: string): StoreAssessment {
     deadCapital,
     expiredValue,
     restockUnits,
+    healthScore,
+    recoverableCash,
     brief: brief.slice(0, 4),
   };
 }

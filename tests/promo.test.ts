@@ -165,4 +165,40 @@ describe("promo generation", () => {
     expect(restock.text).toContain("Restock Order");
     expect(restock.text).toContain(store.name);
   });
+
+  it("flags below-cost discounts and protects cost when floorAtCost is enabled", () => {
+    const thinMargin = assessItem(
+      makeItem({
+        id: "thin",
+        name: "Amul Milk 1L",
+        unitCost: 54,
+        price: 62,
+        expiryDate: addDaysISO(TODAY, 2),
+      }),
+      TODAY,
+    );
+    const store = makeStore([thinMargin.item]);
+
+    const deep = buildPromo({
+      store,
+      assessments: [thinMargin],
+      tone: "urgent",
+      discount: 40,
+      floorAtCost: false,
+    });
+    expect(deep.belowCostCount).toBe(1);
+    expect(deep.lines[0].belowCost).toBe(true);
+    expect(deep.lines[0].offerPrice).toBe(37);
+
+    const shielded = buildPromo({
+      store,
+      assessments: [thinMargin],
+      tone: "urgent",
+      discount: 40,
+      floorAtCost: true,
+    });
+    expect(shielded.belowCostCount).toBe(0);
+    expect(shielded.lines[0].belowCost).toBe(false);
+    expect(shielded.lines[0].offerPrice).toBe(54);
+  });
 });

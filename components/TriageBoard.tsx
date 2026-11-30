@@ -21,6 +21,7 @@ interface TriageBoardProps {
   onSortChange: (sort: SortKey) => void;
   selectedId: string | null;
   onSelect: (id: string) => void;
+  onAdjustStock: (id: string, delta: number) => void;
   onDelete: (id: string) => void;
 }
 
@@ -75,6 +76,7 @@ export function TriageBoard({
   onSortChange,
   selectedId,
   onSelect,
+  onAdjustStock,
   onDelete,
 }: TriageBoardProps) {
   const tabRefs = useRef<Array<HTMLButtonElement | null>>([]);
@@ -293,15 +295,36 @@ export function TriageBoard({
                       </span>
                     </button>
 
-                    <button
-                      type="button"
-                      className="triage-delete"
-                      aria-label={`Delete ${entry.item.name}`}
-                      title={`Delete ${entry.item.name}`}
-                      onClick={() => onDelete(entry.item.id)}
-                    >
-                      <Icon name="trash" size={16} />
-                    </button>
+                    <div className="triage-row-actions">
+                      <button
+                        type="button"
+                        className="triage-step"
+                        aria-label={`Record 1 sold for ${entry.item.name}`}
+                        title="Record 1 sold (-1)"
+                        disabled={entry.item.stock <= 0}
+                        onClick={() => onAdjustStock(entry.item.id, -1)}
+                      >
+                        -1
+                      </button>
+                      <button
+                        type="button"
+                        className="triage-step"
+                        aria-label={`Restock 5 units of ${entry.item.name}`}
+                        title="Quick restock (+5)"
+                        onClick={() => onAdjustStock(entry.item.id, 5)}
+                      >
+                        +5
+                      </button>
+                      <button
+                        type="button"
+                        className="triage-delete"
+                        aria-label={`Delete ${entry.item.name}`}
+                        title={`Delete ${entry.item.name}`}
+                        onClick={() => onDelete(entry.item.id)}
+                      >
+                        <Icon name="trash" size={16} />
+                      </button>
+                    </div>
                   </div>
                 </li>
               );

@@ -6,6 +6,7 @@ import {
   cleanText,
   CSV_LIMITS,
   parseInventoryCsv,
+  parseQuickBillText,
   type CsvParseResult,
 } from "@/lib/csv";
 import { addDaysISO, daysUntil, formatDateShort, isValidISODate } from "@/lib/date";
@@ -22,7 +23,7 @@ interface ImportDialogProps {
   storeName: string;
 }
 
-type IngestMode = "csv" | "quick";
+type IngestMode = "csv" | "paste" | "quick";
 
 export function ImportDialog({
   open,
@@ -36,6 +37,7 @@ export function ImportDialog({
   const inputRef = useRef<HTMLInputElement>(null);
   const [mode, setMode] = useState<IngestMode>("csv");
   const [fileName, setFileName] = useState("");
+  const [pasteText, setPasteText] = useState("");
   const [result, setResult] = useState<CsvParseResult | null>(null);
   const [fileError, setFileError] = useState("");
   const [busy, setBusy] = useState(false);
@@ -64,6 +66,7 @@ export function ImportDialog({
     if (!open) return;
     setMode("csv");
     setFileName("");
+    setPasteText("");
     setResult(null);
     setFileError("");
     setBusy(false);
@@ -215,14 +218,29 @@ export function ImportDialog({
         </p>
 
         {onAddItem && (
-          <div className="segmented" role="group" aria-label="Import mode">
+          <div className="segmented segmented-3" role="group" aria-label="Import mode">
             <button
               type="button"
               className={mode === "csv" ? "is-active" : ""}
               aria-pressed={mode === "csv"}
-              onClick={() => setMode("csv")}
+              onClick={() => {
+                setMode("csv");
+                setResult(null);
+              }}
             >
               Upload CSV
+            </button>
+            <button
+              type="button"
+              className={mode === "paste" ? "is-active" : ""}
+              aria-pressed={mode === "paste"}
+              onClick={() => {
+                setMode("paste");
+                setFileError("");
+                setResult(pasteText.trim() ? parseQuickBillText(pasteText, today) : null);
+              }}
+            >
+              Paste bill
             </button>
             <button
               type="button"
@@ -230,12 +248,75 @@ export function ImportDialog({
               aria-pressed={mode === "quick"}
               onClick={() => setMode("quick")}
             >
-              Quick add (paper slip)
+              Quick add
             </button>
           </div>
         )}
 
-        {mode === "quick" && onAddItem ? (
+        {mode === "paste" ? (
+          <div className="paste-form">
+            <label className="field" htmlFor="paste-bill-input">
+              <span>Paste WhatsApp stock list or CSV rows</span>
+              <textarea
+                id="paste-bill-input"
+                rows={5}
+                value={pasteText}
+                onChange={(e) => {
+                  const next = e.target.value;
+                  setPasteText(next);
+                  setResult(next.trim() ? parseQuickBillText(next, today) : null);
+                }}
+                placeholder={`Amul Taaza Milk 1L, 12, 62\nBrown Bread 400g, 8, 45, ${addDaysISO(today, 2)}, Bakery`}
+              />
+            </label>
+            <p className="field-hint">
+              Format: <code>Name, qty, price[, YYYY-MM-DD][, category]</code> or full CSV with
+              headers.
+            </p>
+            {result && (
+              <div className="import-result" aria-live="polite">
+                {result.ok ? (
+                  <p className="form-success">
+                    <Icon name="check" size={16} />
+                    {result.items.length} products ready to triage.
+                  </p>
+                ) : (
+                  <p className="form-error" role="alert">
+                    <Icon name="alert" size={16} />
+                    Fix {errors.length} {errors.length === 1 ? "issue" : "issues"} before
+                    importing.
+                  </p>
+                )}
+                {errors.length > 0 && (
+                  <ul className="issue-list">
+                    {errors.slice(0, 6).map((issue, index) => (
+                      <li key={`${issue.row}-${index}`}>
+                        <span>{issue.row > 0 ? `Line ${issue.row}` : "Input"}</span>
+                        {issue.message}
+                      </li>
+                    ))}
+                  </ul>
+                )}
+                {warnings.length > 0 && (
+                  <details className="warning-details">
+                    <summary>
+                      {warnings.length} {warnings.length === 1 ? "warning" : "warnings"} — safe
+                      to import
+                    </summary>
+                    <ul className="issue-list warning-list">
+                      {warnings.slice(0, 6).map((issue, index) => (
+                        <li key={`${issue.row}-${index}`}>
+                          <span>{issue.row > 0 ? `Line ${issue.row}` : "Input"}</span>
+                          {issue.message}
+                        </li>
+                      ))}
+                    </ul>
+                  </details>
+                )}
+              </div>
+            )}
+          </div>
+        ) : mode === "quick" && onAddItem ? (
           <div className="quick-form">
             <div className="quick-grid">
               <label className="field quick-span">

@@ -7,6 +7,7 @@ import {
   itemsToCsv,
   parseCsvRows,
   parseInventoryCsv,
+  parseQuickBillText,
 } from "@/lib/csv";
 import { assessItem } from "@/lib/triage";
 import type { InventoryItem } from "@/lib/types";
@@ -203,5 +204,26 @@ describe("CSV row parser", () => {
       ["1", "2"],
       ["3", "4"],
     ]);
+  });
+});
+
+describe("Quick bill text parser", () => {
+  it("parses shorthand WhatsApp/paper bill lines with comma or pipe separators", () => {
+    const bill = [
+      "Amul Taaza Milk 1L, 12, 62",
+      `Sourdough Loaf | 6 | 140 | ${addDaysISO(TODAY, 1)} | Bakery`,
+    ].join("\n");
+    const result = parseQuickBillText(bill, TODAY);
+    expect(result.ok).toBe(true);
+    expect(result.items).toHaveLength(2);
+    expect(result.items[0].stock).toBe(12);
+    expect(result.items[1].category).toBe("Bakery");
+    expect(result.warnings).toHaveLength(1);
+  });
+
+  it("rejects malformed shorthand lines cleanly", () => {
+    const result = parseQuickBillText("Only Name", TODAY);
+    expect(result.ok).toBe(false);
+    expect(result.errors[0].message).toMatch(/Expected "Name, qty, price"/);
   });
 });

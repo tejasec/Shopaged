@@ -184,7 +184,41 @@ describe("store assessment", () => {
     );
     expect(assessment.counts.expiring).toBe(0);
     expect(assessment.counts.deadStock).toBe(0);
+    expect(assessment.healthScore).toBe(100);
     expect(assessment.brief).toHaveLength(1);
     expect(assessment.brief[0]).toMatch(/all clear/i);
+  });
+
+  it("supports custom triage threshold rules and computes recoverable cash", () => {
+    const tenDay = makeItem({ expiryDate: addDaysISO(TODAY, 8), price: 100, stock: 10 });
+    const defaultResult = assessItem(tenDay, TODAY);
+    expect(defaultResult.flags.expiring).toBe(false);
+
+    const customRules = {
+      criticalExpiryDays: 3,
+      expiringDays: 10,
+      deadStockDays: 14,
+      overstockCoverDays: 30,
+      reorderHorizonDays: 7,
+    };
+    const customResult = assessItem(tenDay, TODAY, customRules);
+    expect(customResult.flags.expiring).toBe(true);
+
+    const storeAssessment = assessStore(
+      {
+        id: "custom",
+        name: "Custom Shop",
+        kind: "pharmacy",
+        area: "Test",
+        address: "Test",
+        hours: "9–9",
+        tagline: "Test",
+        items: [tenDay],
+      },
+      TODAY,
+      customRules,
+    );
+    expect(storeAssessment.recoverableCash).toBe(800);
+    expect(storeAssessment.healthScore).toBeLessThan(100);
   });
 });

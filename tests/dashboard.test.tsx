@@ -104,7 +104,7 @@ describe("Shopaged dashboard", () => {
     expect(String(writeText.mock.calls.at(-1)?.[0])).toContain("Restock Order");
 
     await user.click(screen.getByRole("button", { name: "Import CSV" }));
-    await user.click(screen.getByRole("button", { name: "Quick add (paper slip)" }));
+    await user.click(screen.getByRole("button", { name: "Quick add" }));
     await user.type(screen.getByLabelText("Product name"), "Quick Paneer 200g");
     await user.click(screen.getByRole("button", { name: "Add to triage" }));
 
@@ -140,6 +140,59 @@ describe("Shopaged dashboard", () => {
       await screen.findByText("Removed Amul Taaza Toned Milk 1L from triage."),
     ).toBeInTheDocument();
     expect(within(panel).queryByText("Amul Taaza Toned Milk 1L")).not.toBeInTheDocument();
+  });
+
+  it("records quick sales (-1) and restocks (+5) directly from queue rows", async () => {
+    const { user } = setup();
+    await user.click(
+      screen.getByRole("button", { name: "Record 1 sold for Amul Taaza Toned Milk 1L" }),
+    );
+    expect(await screen.findByText(/Sold 1 Amul Taaza Toned Milk 1L/i)).toBeInTheDocument();
+
+    await user.click(
+      screen.getByRole("button", { name: "Restock 5 units of Amul Taaza Toned Milk 1L" }),
+    );
+    expect(
+      await screen.findByText(/Restocked \+5 Amul Taaza Toned Milk 1L/i),
+    ).toBeInTheDocument();
+  });
+
+  it("supports margin protection, editable WhatsApp copy, PNG download, and paste bill import", async () => {
+    const { user } = setup();
+    expect(screen.getByText(/Shelf health/)).toBeInTheDocument();
+    expect(screen.getByText(/Est\. recoverable/)).toBeInTheDocument();
+
+    fireEvent.change(screen.getByRole("slider", { name: /Offer depth/i }), {
+      target: { value: "40" },
+    });
+    const protectBtn = await screen.findByRole("button", { name: "Protect cost" });
+    await user.click(protectBtn);
+    expect(screen.getByRole("button", { name: "Allow deep cut" })).toHaveAttribute(
+      "aria-pressed",
+      "true",
+    );
+
+    const editor = screen.getByLabelText("Edit WhatsApp promotion copy") as HTMLTextAreaElement;
+    await user.type(editor, "\nCall before 8 PM!");
+    expect(editor.value).toContain("Call before 8 PM!");
+    await user.click(screen.getByRole("button", { name: "Use template instead" }));
+    expect(editor.value).not.toContain("Call before 8 PM!");
+
+    await user.click(screen.getByRole("button", { name: "In-store poster" }));
+    await user.click(screen.getByRole("button", { name: "Download PNG poster" }));
+    expect(await screen.findByText(/Poster PNG downloaded/i)).toBeInTheDocument();
+
+    await user.click(screen.getByRole("button", { name: "Import CSV" }));
+    await user.click(screen.getByRole("button", { name: "Paste bill" }));
+    await user.type(
+      screen.getByLabelText(/Paste WhatsApp stock list or CSV rows/i),
+      "Fresh Paneer 200g, 10, 95\nCurd Cup 400g, 8, 40",
+    );
+    expect(await screen.findByText("2 products ready to triage.")).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Apply 2 products" }));
+    expect(
+      await screen.findByText("2 products imported. Triage refreshed."),
+    ).toBeInTheDocument();
   });
 
   it("switches demo shops and resets the queue", async () => {

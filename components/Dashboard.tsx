@@ -4,14 +4,16 @@ import { useEffect, useMemo, useState } from "react";
 import { copyToClipboard, downloadTextFile } from "@/lib/download";
 import { formatDateLong } from "@/lib/date";
 import { itemsToCsv } from "@/lib/csv";
+import { downloadPosterPng } from "@/lib/poster-canvas";
 import { buildPromo, buildSupplierRestockMessage, getPromoEligible } from "@/lib/promo";
-import { assessStore } from "@/lib/triage";
+import { assessStore, TRIAGE_RULES } from "@/lib/triage";
 import type {
   InventoryItem,
   PromoChannel,
   PromoTone,
   SortKey,
   Store,
+  TriageRulesConfig,
   TriageTab,
 } from "@/lib/types";
 import { BrandMark, Icon } from "./icons";
@@ -37,14 +39,17 @@ export default function Dashboard({ initialStores, today }: DashboardProps) {
   const [tone, setTone] = useState<PromoTone>("friendly");
   const [channel, setChannel] = useState<PromoChannel>("whatsapp");
   const [discount, setDiscount] = useState(20);
+  const [floorAtCost, setFloorAtCost] = useState(false);
+  const [customText, setCustomText] = useState<string | null>(null);
   const [aiText, setAiText] = useState<string | null>(null);
   const [aiState, setAiState] = useState<"idle" | "loading">("idle");
+  const [rules, setRules] = useState<TriageRulesConfig>(TRIAGE_RULES);
   const [importOpen, setImportOpen] = useState(false);
   const [toast, setToast] = useState("");
   const [theme, setTheme] = useState<"light" | "dark">("light");
 
   const store = stores.find((entry) => entry.id === storeId) ?? stores[0];
-  const assessment = useMemo(() => assessStore(store, today), [store, today]);
+  const assessment = useMemo(() => assessStore(store, today, rules), [store, today, rules]);
   const selected = selectedId
     ? (assessment.items.find((entry) => entry.item.id === selectedId) ?? null)
     : null;
@@ -60,8 +65,9 @@ export default function Dashboard({ initialStores, today }: DashboardProps) {
         tone,
         discount,
         selectedId,
+        floorAtCost,
       }),
-    [store, assessment.items, tone, discount, selectedId],
+    [store, assessment.items, tone, discount, selectedId, floorAtCost],
   );
 
   const restockOrder = useMemo(
@@ -69,11 +75,12 @@ export default function Dashboard({ initialStores, today }: DashboardProps) {
     [store, assessment.items],
   );
 
-  const displayText = aiText ?? promo.whatsappText;
+  const displayText = customText ?? aiText ?? promo.whatsappText;
 
   useEffect(() => {
     setAiText(null);
-  }, [tone, discount, selectedId, storeId]);
+    setCustomText(null);
+  }, [tone, discount, selectedId, storeId, floorAtCost]);
 
   useEffect(() => {
     if (!toast) return;
@@ -83,6 +90,18 @@ export default function Dashboard({ initialStores, today }: DashboardProps) {
 
   useEffect(() => {
     try {
+      const savedRules = window.localStorage.getItem("shopaged-rules");
+      if (savedRules) {
+        const parsed = JSON.parse(savedRules) as Partial<TriageRulesConfig>;
+        if (
+          typeof parsed.expiringDays === "number" &&
+          typeof parsed.criticalExpiryDays === "number" &&
+          typeof parsed.deadStockDays === "number" &&
+          typeof parsed.overstockCoverDays === "number"
+        ) {
+          setRules({ ...TRIAGE_RULES, ...parsed });
+        }
+      }
       const saved = window.localStorage.getItem("shopaged-theme");
       if (saved === "dark" || saved === "light") {
         setTheme(saved);
@@ -208,6 +227,63 @@ export default function Dashboard({ initialStores, today }: DashboardProps) {
     setQuery("");
     setAiText(null);
     announce(`Added ${item.name}. Triage refreshed.`);
+  }
+
+  function handleRulesChange(next: TriageRulesConfig) {
+    setRules(next);
+    try {
+      window.localStorage.setItem("shopaged-rules", JSON.stringify(next));
+    } catch {
+      // Ignore storage access errors.
+    }
+  }
+
+  function handleResetRules() {
+    handleRulesChange(TRIAGE_RULES);
+    announce("Triage rules restored to defaults.");
+  }
+
+  function handleAdjustStock(id: string, delta: number) {
+    const target = store.items.find((entry) => entry.id === id);
+    if (!target) return;
+    const nextStock = Math.max(0, target.stock + delta);
+    if (nextStock === target.stock) return;
+    setStores((previous) =>
+      previous.map((entry) =>
+        entry.id === store.id
+          ? {
+              ...entry,
+              items: entry.items.map((item) =>
+                item.id === id
+                  ? {
+                      ...item,
+                      stock: nextStock,
+                      unitsSold30d:
+                        delta < 0 ? item.unitsSold30d + Math.abs(delta) : item.unitsSold30d,
+                      daysSinceLastSale: delta < 0 ? 0 : item.daysSinceLastSale,
+                    }
+                  : item,
+              ),
+            }
+          : entry,
+      ),
+    );
+    setAiText(null);
+    setCustomText(null);
+    announce(
+      delta < 0
+        ? `Sold 1 ${target.name} (${nextStock} ${target.unit} left).`
+        : `Restocked +${delta} ${target.name} (${nextStock} ${target.unit} left).`,
+    );
+  }
+
+  function handleDownloadPng() {
+    const saved = downloadPosterPng(store, promo);
+    announce(
+      saved
+        ? "Poster PNG downloaded — ready for WhatsApp Status."
+        : "Could not render PNG poster in this browser.",
+    );
   }
 
   function handleDeleteItem(id: string) {
@@ -374,9 +450,14 @@ export default function Dashboard({ initialStores, today }: DashboardProps) {
                 onSortChange={setSort}
                 selectedId={selectedId}
                 onSelect={(id) => setSelectedId(id === selectedId ? null : id)}
+                onAdjustStock={handleAdjustStock}
                 onDelete={handleDeleteItem}
               />
-              <RulesNote />
+              <RulesNote
+                rules={rules}
+                onChange={handleRulesChange}
+                onReset={handleResetRules}
+              />
             </div>
 
             <div className="workspace-side">
@@ -392,12 +473,17 @@ export default function Dashboard({ initialStores, today }: DashboardProps) {
                 onChannelChange={setChannel}
                 discount={discount}
                 onDiscountChange={setDiscount}
+                floorAtCost={floorAtCost}
+                onToggleFloorAtCost={() => setFloorAtCost((prev) => !prev)}
+                customText={customText}
+                onCustomTextChange={setCustomText}
                 aiText={aiText}
                 aiState={aiState}
                 onPolish={() => void handlePolish()}
                 onResetAi={() => setAiText(null)}
                 onCopy={() => void handleCopy()}
                 onCopyRestock={() => void handleCopyRestock()}
+                onDownloadPng={handleDownloadPng}
                 onPrint={() => window.print()}
               />
             </div>

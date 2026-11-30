@@ -441,3 +441,128 @@ export function buildCsvTemplate(today: string): string {
     .join(",");
   return `${header}\n${example}\n`;
 }
+
+/**
+ * Parses pasted supplier bills or WhatsApp stock lists. Accepts either a full CSV
+ * with headers or shorthand lines: "Name, qty, price[, YYYY-MM-DD][, category]".
+ */
+export function parseQuickBillText(text: string, today: string): CsvParseResult {
+  const trimmed = text.trim();
+  if (!trimmed) {
+    return {
+      ok: false,
+      items: [],
+      errors: [{ row: 0, message: "Paste at least one product line." }],
+      warnings: [],
+    };
+  }
+
+  if (new TextEncoder().encode(trimmed).length > 64 * 1024) {
+    return {
+      ok: false,
+      items: [],
+      errors: [{ row: 0, message: "Pasted bill is larger than 64 KB." }],
+      warnings: [],
+    };
+  }
+
+  const rawLines = trimmed
+    .split(/\r?\n/)
+    .map((line) => line.trim())
+    .filter(Boolean);
+  const firstNormalized = rawLines[0].split(/[,\t|;]/).map((cell) => normalizeHeader(cell));
+  const looksLikeCsvHeader =
+    firstNormalized.includes("name") &&
+    (firstNormalized.includes("stock") || firstNormalized.includes("price"));
+
+  if (looksLikeCsvHeader) {
+    const normalizedCsv = rawLines
+      .map((line) => (line.includes(",") ? line : line.replace(/\s*[|\t;]\s*/g, ",")))
+      .join("\n");
+    return parseInventoryCsv(normalizedCsv, today);
+  }
+
+  if (rawLines.length > 100) {
+    return {
+      ok: false,
+      items: [],
+      errors: [{ row: 0, message: "Paste up to 100 bill lines at a time." }],
+      warnings: [],
+    };
+  }
+
+  const errors: CsvIssue[] = [];
+  const warnings: CsvIssue[] = [];
+  const items: InventoryItem[] = [];
+  const defaultExpiry = addDaysISO(today, 2);
+
+  rawLines.forEach((line, index) => {
+    const rowNumber = index + 1;
+    const parts = line
+      .split(/\s*(?:,|\||;|\t|\s-\s)\s*/)
+      .map((part) => part.trim())
+      .filter((part, idx) => part.length > 0 || idx < 3);
+
+    if (parts.length < 3) {
+      errors.push({
+        row: rowNumber,
+        message: 'Expected "Name, qty, price" (e.g., "Amul Milk, 12, 62").',
+      });
+      return;
+    }
+
+    const name = cleanText(parts[0], 80);
+    if (!name) errors.push({ row: rowNumber, message: "Product name is required." });
+
+    const stock = parseInteger(parts[1], "Quantity", 0, 1_000_000, rowNumber, errors);
+    const price = parseMoney(parts[2], "Price", 1, 10_000_000, rowNumber, errors);
+
+    let expiryDate = defaultExpiry;
+    if (parts[3]) {
+      if (isValidISODate(parts[3])) {
+        const offset = daysUntil(parts[3], today);
+        if (!Number.isFinite(offset) || offset < -3_650 || offset > 3_650) {
+          errors.push({
+            row: rowNumber,
+            message: "Expiry date must be within 10 years of today.",
+          });
+        } else {
+          expiryDate = parts[3];
+        }
+      } else {
+        errors.push({ row: rowNumber, message: "4th column must be YYYY-MM-DD expiry date." });
+      }
+    } else {
+      warnings.push({
+        row: rowNumber,
+        message: `${name || "Item"} had no expiry date — defaulted to ${defaultExpiry}.`,
+      });
+    }
+
+    const category = cleanText(parts[4] ?? "General", 40) || "General";
+
+    if (name && stock !== null && price !== null && errors.every((e) => e.row !== rowNumber)) {
+      items.push({
+        id: `bill-${rowNumber}`,
+        name,
+        category,
+        unit: "units",
+        batchCode: `BILL-${rowNumber}`,
+        stock,
+        unitCost: Math.round(price * 0.8 * 100) / 100,
+        price,
+        expiryDate,
+        unitsSold30d: Math.max(10, stock * 2),
+        daysSinceLastSale: 0,
+        leadTimeDays: 2,
+      });
+    }
+  });
+
+  return {
+    ok: errors.length === 0 && items.length > 0,
+    items: errors.length === 0 ? items : [],
+    errors: errors.slice(0, CSV_LIMITS.maxErrors),
+    warnings: warnings.slice(0, CSV_LIMITS.maxErrors),
+  };
+}

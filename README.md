@@ -195,16 +195,16 @@ A Lighthouse 12 run against the production URL scored **100 Accessibility**, **9
 npm test
 ```
 
-**62 tests across 8 files:**
+**68 tests across 8 files:**
 
 - `tests/date.test.ts` — IST midnight rollover, impossible dates, whole-day counts.
-- `tests/triage.test.ts` — expiry boundaries, dead stock, restock math, overstock, severity ordering, store summaries.
-- `tests/promo.test.ts` — item selection, pinned items, expired/low-stock exclusion, Hinglish tone, dead-stock combos, supplier restock WhatsApp order, all-clear fallback, discount clamping, poster text.
+- `tests/triage.test.ts` — expiry boundaries, dead stock, restock math, overstock, severity ordering, custom threshold rules, store health score & recoverable cash.
+- `tests/promo.test.ts` — item selection, pinned items, expired/low-stock exclusion, Hinglish tone, dead-stock combos, supplier restock WhatsApp order, margin/cost protection, all-clear fallback, discount clamping, poster text.
 - `tests/qr.test.ts` — dependency-free QR matrix generation, finder/timing/dark-module checks, SVG path output.
-- `tests/csv.test.ts` — quoted commas, escaped quotes, BOM, header aliases, invalid dates, wrong column counts, row/byte caps, formula injection, negative day counts.
+- `tests/csv.test.ts` — quoted commas, escaped quotes, BOM, header aliases, quick-bill shorthand parsing, invalid dates, wrong column counts, row/byte caps, formula injection, negative day counts.
 - `tests/security.test.ts` — AI payload validation and rate-limit windows.
-- `tests/dashboard.test.tsx` — tabs, search, keyboard navigation, clipboard, print, Hinglish toggle, restock order copy, Quick Add entry, item deletion, dark mode toggle, shop switching, CSV import.
-- `tests/a11y.test.tsx` — axe-core scan of the rendered dashboard in WhatsApp and poster views.
+- `tests/dashboard.test.tsx` — tabs, search, keyboard navigation, clipboard, print, PNG download, editable copy, margin guard, quick `-1`/`+5` stock stepper, Hinglish toggle, restock order copy, paste-bill & Quick Add entry, item deletion, dark mode toggle, shop switching, CSV import.
+- `tests/a11y.test.tsx` — axe-core scan of the rendered dashboard in WhatsApp, poster, and import-dialog views.
 
 The production build is also part of `npm run verify`.
 

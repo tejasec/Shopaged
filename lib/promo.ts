@@ -138,6 +138,7 @@ export interface PromoOptions {
   tone: PromoTone;
   discount: number;
   selectedId?: string | null;
+  floorAtCost?: boolean;
 }
 
 export function buildPromo({
@@ -146,6 +147,7 @@ export function buildPromo({
   tone,
   discount,
   selectedId,
+  floorAtCost = false,
 }: PromoOptions): PromoContent {
   const chosen = selectPromoItems(assessments, selectedId);
   const percent = clampDiscount(discount);
@@ -182,6 +184,7 @@ export function buildPromo({
       subhead,
       lines: [],
       comboHint: null,
+      belowCostCount: 0,
       footer,
       whatsappText,
       posterText,
@@ -191,19 +194,28 @@ export function buildPromo({
   }
 
   const lines: PromoLine[] = chosen.map((entry) => {
-    const offerPrice = Math.max(1, Math.round(entry.item.price * (1 - percent / 100)));
+    const rawOffer = Math.max(1, Math.round(entry.item.price * (1 - percent / 100)));
+    const safeCostFloor =
+      floorAtCost && entry.item.unitCost > 0 && entry.item.unitCost < entry.item.price
+        ? Math.ceil(entry.item.unitCost)
+        : 1;
+    const offerPrice = Math.max(rawOffer, safeCostFloor);
     const actualDiscount =
       entry.item.price > 0 ? Math.round((1 - offerPrice / entry.item.price) * 100) : percent;
     return {
       name: entry.item.name,
       unit: entry.item.unit,
+      unitCost: entry.item.unitCost,
       price: entry.item.price,
       offerPrice,
       discount: actualDiscount,
+      belowCost: offerPrice < entry.item.unitCost,
       expiryLabel: expiryLabel(entry),
       stock: entry.item.stock,
     };
   });
+
+  const belowCostCount = lines.filter((line) => line.belowCost).length;
 
   const headline = copy.headline;
   const subhead = copy.subhead;
@@ -253,6 +265,7 @@ export function buildPromo({
     subhead,
     lines,
     comboHint,
+    belowCostCount,
     footer,
     whatsappText,
     posterText,

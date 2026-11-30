@@ -34,5 +34,9 @@ describe("accessibility", () => {
 
     await user.click(screen.getByRole("button", { name: "In-store poster" }));
     await expectNoViolations(container);
+
+    await user.click(screen.getByRole("button", { name: "Import CSV" }));
+    await user.click(screen.getByRole("button", { name: "Paste bill" }));
+    await expectNoViolations(container);
   });
 });

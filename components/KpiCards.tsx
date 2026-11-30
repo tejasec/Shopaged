@@ -11,8 +11,18 @@ interface Kpi {
 }
 
 export function KpiCards({ assessment }: { assessment: StoreAssessment }) {
-  const { counts, valueAtRisk, expiringValue, deadCapital, restockUnits, expiredValue } =
-    assessment;
+  const {
+    counts,
+    valueAtRisk,
+    expiringValue,
+    deadCapital,
+    restockUnits,
+    expiredValue,
+    healthScore,
+    recoverableCash,
+  } = assessment;
+
+  const healthTone = healthScore >= 75 ? "is-good" : healthScore >= 45 ? "is-watch" : "is-risk";
 
   const cards: Kpi[] = [
     {
@@ -48,8 +58,18 @@ export function KpiCards({ assessment }: { assessment: StoreAssessment }) {
   return (
     <section className="kpi-section" aria-labelledby="snapshot-heading">
       <div className="section-heading">
-        <h2 id="snapshot-heading">Today&apos;s shelf snapshot</h2>
-        <p>Rules run on your stock data — no model call needed.</p>
+        <div>
+          <h2 id="snapshot-heading">Today&apos;s shelf snapshot</h2>
+          <p>Rules run on your stock data — no model call needed.</p>
+        </div>
+        <div className="snapshot-pills">
+          <span className={`health-pill ${healthTone}`}>
+            Shelf health <strong>{healthScore}/100</strong>
+          </span>
+          <span className="recover-pill">
+            Est. recoverable <strong>{formatINR(recoverableCash)}</strong>
+          </span>
+        </div>
       </div>
 
       {counts.expired > 0 && (

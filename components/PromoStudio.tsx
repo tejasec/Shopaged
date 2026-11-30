@@ -23,12 +23,17 @@ interface PromoStudioProps {
   onChannelChange: (channel: PromoChannel) => void;
   discount: number;
   onDiscountChange: (discount: number) => void;
+  floorAtCost?: boolean;
+  onToggleFloorAtCost?: () => void;
+  customText?: string | null;
+  onCustomTextChange?: (next: string | null) => void;
   aiText: string | null;
   aiState: "idle" | "loading";
   onPolish: () => void;
   onResetAi: () => void;
   onCopy: () => void;
   onCopyRestock: () => void;
+  onDownloadPng?: () => void;
   onPrint: () => void;
 }
 
@@ -44,15 +49,20 @@ export function PromoStudio({
   onChannelChange,
   discount,
   onDiscountChange,
+  floorAtCost = false,
+  onToggleFloorAtCost,
+  customText = null,
+  onCustomTextChange,
   aiText,
   aiState,
   onPolish,
   onResetAi,
   onCopy,
   onCopyRestock,
+  onDownloadPng,
   onPrint,
 }: PromoStudioProps) {
-  const displayText = aiText ?? promo.whatsappText;
+  const displayText = customText ?? aiText ?? promo.whatsappText;
   const whatsappHref = `https://wa.me/?text=${encodeURIComponent(displayText)}`;
   const restockHref = `https://wa.me/?text=${encodeURIComponent(restockOrder.text)}`;
 
@@ -94,6 +104,25 @@ export function PromoStudio({
           <Icon name="alert" size={16} />
           <span>{selectedNotice}</span>
         </p>
+      )}
+
+      {(promo.belowCostCount > 0 || floorAtCost) && onToggleFloorAtCost && (
+        <div className="notice margin-notice" role="status">
+          <Icon name="alert" size={16} />
+          <span>
+            {floorAtCost
+              ? "Cost protection active: offer prices stay at or above unit cost."
+              : `Margin guard: ${promo.belowCostCount} ${promo.belowCostCount === 1 ? "item falls" : "items fall"} below cost at ${discount}% off.`}
+          </span>
+          <button
+            type="button"
+            className="text-button margin-toggle"
+            aria-pressed={floorAtCost}
+            onClick={onToggleFloorAtCost}
+          >
+            {floorAtCost ? "Allow deep cut" : "Protect cost"}
+          </button>
+        </div>
       )}
 
       <div className="segmented" role="group" aria-label="Promo channel">
@@ -165,16 +194,33 @@ export function PromoStudio({
           </div>
           <div className="phone-chat">
             <div className="bubble">
-              <p className="bubble-text">{displayText}</p>
+              {onCustomTextChange ? (
+                <>
+                  <label className="sr-only" htmlFor="promo-copy-editor">
+                    Edit WhatsApp promotion copy
+                  </label>
+                  <textarea
+                    id="promo-copy-editor"
+                    className="bubble-editor"
+                    rows={9}
+                    value={displayText}
+                    onChange={(event) => onCustomTextChange(event.target.value)}
+                  />
+                </>
+              ) : (
+                <p className="bubble-text">{displayText}</p>
+              )}
               <span className="bubble-meta">
                 {displayText.length} chars <span aria-hidden="true">✓✓</span>
               </span>
             </div>
           </div>
           <p className="phone-foot">
-            {aiText
-              ? "AI-polished copy. Review before sending."
-              : "Local template. No API key needed."}
+            {customText !== null
+              ? "Edited copy. Ready to share."
+              : aiText
+                ? "AI-polished copy. Review before sending."
+                : "Local template. No API key needed."}
           </p>
         </div>
       ) : (
@@ -219,8 +265,21 @@ export function PromoStudio({
             {aiState === "loading" ? "Polishing…" : "Polish with AI"}
           </button>
         )}
-        {aiText && (
-          <button type="button" className="text-button" onClick={onResetAi}>
+        {channel === "poster" && onDownloadPng && (
+          <button type="button" className="text-button" onClick={onDownloadPng}>
+            <Icon name="download" size={16} />
+            Download PNG poster
+          </button>
+        )}
+        {(aiText || customText !== null) && (
+          <button
+            type="button"
+            className="text-button"
+            onClick={() => {
+              onCustomTextChange?.(null);
+              onResetAi();
+            }}
+          >
             Use template instead
           </button>
         )}

@@ -65,6 +65,14 @@ export interface StoreCounts {
   healthy: number;
 }
 
+export interface TriageRulesConfig {
+  criticalExpiryDays: number;
+  expiringDays: number;
+  deadStockDays: number;
+  overstockCoverDays: number;
+  reorderHorizonDays: number;
+}
+
 export interface StoreAssessment {
   store: Store;
   items: TriageAssessment[];
@@ -74,6 +82,8 @@ export interface StoreAssessment {
   deadCapital: number;
   expiredValue: number;
   restockUnits: number;
+  healthScore: number;
+  recoverableCash: number;
   brief: string[];
 }
 
@@ -85,9 +95,11 @@ export type SortKey = "priority" | "value" | "expiry" | "name";
 export interface PromoLine {
   name: string;
   unit: string;
+  unitCost: number;
   price: number;
   offerPrice: number;
   discount: number;
+  belowCost: boolean;
   expiryLabel: string;
   stock: number;
 }
@@ -97,6 +109,7 @@ export interface PromoContent {
   subhead: string;
   lines: PromoLine[];
   comboHint: string | null;
+  belowCostCount: number;
   footer: string;
   whatsappText: string;
   posterText: string;
