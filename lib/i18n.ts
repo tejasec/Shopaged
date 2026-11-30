@@ -29,6 +29,7 @@ export interface UiDictionary {
     langGroupLabel: string;
     modeGroupLabel: string;
     menuToggleLabel: string;
+    moreActions: string;
   };
   hero: {
     headingLead: string;
@@ -85,11 +86,12 @@ export const UI_DICTIONARIES: Record<UiLanguage, UiDictionary> = {
       exportTriage: "Export triage",
       light: "Light",
       dark: "Dark",
-      switchToLight: "Switch to light mode",
-      switchToDark: "Switch to dark mode",
+      switchToLight: "Switch to light theme",
+      switchToDark: "Switch to dark theme",
       langGroupLabel: "Display language",
       modeGroupLabel: "Workspace mode",
       menuToggleLabel: "Toggle navigation menu",
+      moreActions: "More actions",
     },
     hero: {
       headingLead: "Your shop, ",
@@ -144,11 +146,12 @@ export const UI_DICTIONARIES: Record<UiLanguage, UiDictionary> = {
       exportTriage: "रिपोर्ट डाउनलोड",
       light: "लाइट",
       dark: "डार्क",
-      switchToLight: "Switch to light mode",
-      switchToDark: "Switch to dark mode",
+      switchToLight: "Switch to light theme",
+      switchToDark: "Switch to dark theme",
       langGroupLabel: "Display language",
       modeGroupLabel: "Workspace mode",
       menuToggleLabel: "Toggle navigation menu",
+      moreActions: "More actions",
     },
     hero: {
       headingLead: "आपकी दुकान, ",
@@ -203,11 +206,12 @@ export const UI_DICTIONARIES: Record<UiLanguage, UiDictionary> = {
       exportTriage: "अहवाल डाउनलोड",
       light: "लाइट",
       dark: "डार्क",
-      switchToLight: "Switch to light mode",
-      switchToDark: "Switch to dark mode",
+      switchToLight: "Switch to light theme",
+      switchToDark: "Switch to dark theme",
       langGroupLabel: "Display language",
       modeGroupLabel: "Workspace mode",
       menuToggleLabel: "Toggle navigation menu",
+      moreActions: "More actions",
     },
     hero: {
       headingLead: "तुमचे दुकान, ",

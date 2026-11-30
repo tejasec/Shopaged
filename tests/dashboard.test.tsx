@@ -116,17 +116,17 @@ describe("Shopaged dashboard", () => {
 
   it("toggles dark mode from the top-right button", async () => {
     const { user } = setup();
-    const toggle = screen.getByRole("button", { name: "Switch to dark mode" });
+    const toggle = screen.getByRole("button", { name: "Switch to dark theme" });
     expect(toggle).toHaveAttribute("aria-pressed", "false");
 
     await user.click(toggle);
     expect(document.documentElement.dataset.theme).toBe("dark");
-    expect(screen.getByRole("button", { name: "Switch to light mode" })).toHaveAttribute(
+    expect(screen.getByRole("button", { name: "Switch to light theme" })).toHaveAttribute(
       "aria-pressed",
       "true",
     );
 
-    await user.click(screen.getByRole("button", { name: "Switch to light mode" }));
+    await user.click(screen.getByRole("button", { name: "Switch to light theme" }));
     expect(document.documentElement.dataset.theme).toBe("light");
   });
 

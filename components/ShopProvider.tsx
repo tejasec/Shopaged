@@ -300,15 +300,20 @@ export function ShopProvider({ initialStores, today, children }: ShopProviderPro
     setToast(message);
   }, []);
 
-  const setMode = useCallback((nextMode: WorkspaceMode) => {
-    setModeState(nextMode);
-    setTab("all");
-    setQuery("");
-    setSelectedId(null);
-    setAiText(null);
-    setCustomText(null);
-    announce(nextMode === "myshop" ? "Switched to My Shop workspace." : "Switched to Demo mode.");
-  }, [announce]);
+  const setMode = useCallback(
+    (nextMode: WorkspaceMode) => {
+      setModeState(nextMode);
+      setTab("all");
+      setQuery("");
+      setSelectedId(null);
+      setAiText(null);
+      setCustomText(null);
+      announce(
+        nextMode === "myshop" ? "Switched to My Shop workspace." : "Switched to Demo mode.",
+      );
+    },
+    [announce],
+  );
 
   const setUiLang = useCallback((nextLang: UiLanguage) => {
     setUiLangState(nextLang);
@@ -450,7 +455,8 @@ export function ShopProvider({ initialStores, today, children }: ShopProviderPro
             ? {
                 ...item,
                 stock: nextStock,
-                unitsSold30d: delta < 0 ? item.unitsSold30d + Math.abs(delta) : item.unitsSold30d,
+                unitsSold30d:
+                  delta < 0 ? item.unitsSold30d + Math.abs(delta) : item.unitsSold30d,
                 daysSinceLastSale: delta < 0 ? 0 : item.daysSinceLastSale,
               }
             : item,
@@ -483,7 +489,9 @@ export function ShopProvider({ initialStores, today, children }: ShopProviderPro
   const handleResetDemo = useCallback(() => {
     const original = initialStores.find((entry) => entry.id === demoStore.id);
     if (!original) return;
-    setDemoStores((prev) => prev.map((entry) => (entry.id === demoStore.id ? original : entry)));
+    setDemoStores((prev) =>
+      prev.map((entry) => (entry.id === demoStore.id ? original : entry)),
+    );
     setSelectedId(null);
     setTab("all");
     setQuery("");

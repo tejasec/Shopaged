@@ -17,8 +17,8 @@ export interface NavItemDef {
 
 const LANG_OPTIONS: ReadonlyArray<{ code: UiLanguage; label: string; name: string }> = [
   { code: "en", label: "EN", name: "English" },
-  { code: "hi", label: "हिं", name: "Hindi" },
-  { code: "mr", label: "म", name: "Marathi" },
+  { code: "hi", label: "हिन्दी", name: "Hindi" },
+  { code: "mr", label: "मराठी", name: "Marathi" },
 ];
 
 export function TopNav() {
@@ -38,9 +38,6 @@ export function TopNav() {
     store,
     urgentCount,
     handleStoreChange,
-    handleResetDemo,
-    handleExport,
-    setImportOpen,
   } = useShopContext();
 
   const navItems: NavItemDef[] = [
@@ -65,7 +62,8 @@ export function TopNav() {
   function handleNavKeyDown(event: KeyboardEvent<HTMLAnchorElement>, index: number) {
     let nextIndex = index;
     if (event.key === "ArrowRight") nextIndex = (index + 1) % navItems.length;
-    else if (event.key === "ArrowLeft") nextIndex = (index - 1 + navItems.length) % navItems.length;
+    else if (event.key === "ArrowLeft")
+      nextIndex = (index - 1 + navItems.length) % navItems.length;
     else if (event.key === "Home") nextIndex = 0;
     else if (event.key === "End") nextIndex = navItems.length - 1;
     else return;
@@ -74,10 +72,13 @@ export function TopNav() {
     linkRefs.current[nextIndex]?.focus();
   }
 
+  const themeActionLabel =
+    theme === "dark" ? t.controls.switchToLight : t.controls.switchToDark;
+
   return (
     <>
       <header className="site-header">
-        <div className="shell header-inner topnav-bar">
+        <div className="shell topnav-bar">
           <div className="topnav-brand-row">
             <Link
               className="brand"
@@ -126,7 +127,10 @@ export function TopNav() {
                   <Icon name={item.icon} size={15} />
                   <span>{item.label}</span>
                   {item.badge !== undefined && (
-                    <span className="nav-count-badge" aria-label={`${item.badge} needing action`}>
+                    <span
+                      className="nav-count-badge"
+                      aria-label={`${item.badge} needing action`}
+                    >
                       {item.badge}
                     </span>
                   )}
@@ -136,26 +140,25 @@ export function TopNav() {
           </nav>
 
           <div className={`topnav-controls ${menuOpen ? "is-open" : ""}`}>
-            <div className="nav-seg" role="group" aria-label={t.controls.langGroupLabel}>
-              {LANG_OPTIONS.map((opt) => (
-                <button
-                  key={opt.code}
-                  type="button"
-                  className={`nav-seg-btn ${uiLang === opt.code ? "is-active" : ""}`}
-                  aria-pressed={uiLang === opt.code}
-                  aria-label={`${opt.name} (${opt.label})`}
-                  title={opt.name}
-                  onClick={() => setUiLang(opt.code)}
-                >
-                  {opt.label}
-                </button>
-              ))}
-            </div>
+            <label className="lang-select" title={t.controls.langGroupLabel}>
+              <Icon name="globe" size={15} />
+              <select
+                aria-label={t.controls.langGroupLabel}
+                value={uiLang}
+                onChange={(event) => setUiLang(event.target.value as UiLanguage)}
+              >
+                {LANG_OPTIONS.map((opt) => (
+                  <option key={opt.code} value={opt.code}>
+                    {opt.label}
+                  </option>
+                ))}
+              </select>
+            </label>
 
             <div className="nav-seg" role="group" aria-label={t.controls.modeGroupLabel}>
               <button
                 type="button"
-                className={`nav-seg-btn ${mode === "demo" ? "is-active-dark" : ""}`}
+                className={`nav-seg-btn ${mode === "demo" ? "is-active" : ""}`}
                 aria-pressed={mode === "demo"}
                 onClick={() => setMode("demo")}
               >
@@ -163,7 +166,7 @@ export function TopNav() {
               </button>
               <button
                 type="button"
-                className={`nav-seg-btn ${mode === "myshop" ? "is-active-dark" : ""}`}
+                className={`nav-seg-btn ${mode === "myshop" ? "is-active" : ""}`}
                 aria-pressed={mode === "myshop"}
                 onClick={() => setMode("myshop")}
               >
@@ -173,14 +176,13 @@ export function TopNav() {
 
             <button
               type="button"
-              className="button button-secondary button-small header-button theme-toggle"
+              className="icon-toggle-btn"
               onClick={toggleTheme}
               aria-pressed={theme === "dark"}
-              aria-label={theme === "dark" ? t.controls.switchToLight : t.controls.switchToDark}
-              title={theme === "dark" ? t.controls.switchToLight : t.controls.switchToDark}
+              aria-label={themeActionLabel}
+              title={themeActionLabel}
             >
-              <Icon name={theme === "dark" ? "sun" : "moon"} size={16} />
-              <span>{theme === "dark" ? t.controls.light : t.controls.dark}</span>
+              <Icon name={theme === "dark" ? "sun" : "moon"} size={17} />
             </button>
           </div>
         </div>
@@ -189,60 +191,39 @@ export function TopNav() {
       <div className="sub-strip">
         <div className="shell sub-strip-inner">
           <div className="sub-strip-meta">
-            <strong>{store.name}</strong>
+            {mode === "demo" ? (
+              <select
+                className="sub-shop-select"
+                aria-label={t.controls.demoShopLabel}
+                title={`${store.name} (${store.area})`}
+                value={store.id}
+                onChange={(event) => handleStoreChange(event.target.value)}
+              >
+                {demoStores.map((entry) => (
+                  <option key={entry.id} value={entry.id}>
+                    {entry.name}
+                  </option>
+                ))}
+              </select>
+            ) : (
+              <strong className="sub-shop-name" title={`${store.name} (${store.area})`}>
+                {store.name}
+              </strong>
+            )}
             <span className="sub-sep" aria-hidden="true">
               ·
             </span>
-            <span>{store.area}</span>
-            <span className={`mode-pill ${mode === "demo" ? "is-demo" : "is-live"}`}>
-              {mode === "demo" ? t.controls.demoBadge : t.controls.liveBadge}
+            <span className="sub-area">{store.area}</span>
+            <span className="sub-sep" aria-hidden="true">
+              ·
             </span>
             <span className="sub-date">{formatDateLong(today)}</span>
           </div>
 
-          <div className="sub-strip-tools">
-            {mode === "demo" && (
-              <>
-                <label className="store-picker">
-                  <span>{t.controls.demoShopLabel}</span>
-                  <select
-                    value={store.id}
-                    onChange={(event) => handleStoreChange(event.target.value)}
-                  >
-                    {demoStores.map((entry) => (
-                      <option key={entry.id} value={entry.id}>
-                        {entry.name} · {entry.area}
-                      </option>
-                    ))}
-                  </select>
-                </label>
-                <button
-                  type="button"
-                  className="button button-secondary button-small header-button"
-                  onClick={handleResetDemo}
-                >
-                  <Icon name="refresh" size={15} />
-                  {t.controls.resetDemo}
-                </button>
-              </>
-            )}
-
-            <button
-              type="button"
-              className="button button-secondary button-small header-button"
-              onClick={() => setImportOpen(true)}
-            >
-              <Icon name="upload" size={16} />
-              {t.controls.importCsv}
-            </button>
-            <button
-              type="button"
-              className="button button-secondary button-small header-button"
-              onClick={handleExport}
-            >
-              <Icon name="download" size={16} />
-              {t.controls.exportTriage}
-            </button>
+          <div className="sub-strip-status">
+            <span className={`mode-pill ${mode === "demo" ? "is-demo" : "is-live"}`}>
+              {mode === "demo" ? t.controls.demoBadge : t.controls.liveBadge}
+            </span>
           </div>
         </div>
       </div>

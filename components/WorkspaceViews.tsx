@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { formatDateLong } from "@/lib/date";
 import { formatINR, formatNumber } from "@/lib/format";
 import { getPromoEligible } from "@/lib/promo";
@@ -11,6 +11,147 @@ import { PromoStudio } from "./PromoStudio";
 import { RulesNote } from "./RulesNote";
 import { TriageBoard } from "./TriageBoard";
 import { Icon } from "./icons";
+
+function PageStockToolbar() {
+  const { mode, t, setImportOpen, handleExport, handleResetDemo } = useShopContext();
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [confirmOpen, setConfirmOpen] = useState(false);
+  const menuWrapRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    if (!menuOpen && !confirmOpen) return;
+    function onKeyDown(event: KeyboardEvent) {
+      if (event.key === "Escape") {
+        setMenuOpen(false);
+        setConfirmOpen(false);
+      }
+    }
+    function onPointerDown(event: MouseEvent) {
+      if (
+        menuOpen &&
+        menuWrapRef.current &&
+        !menuWrapRef.current.contains(event.target as Node)
+      ) {
+        setMenuOpen(false);
+      }
+    }
+    window.addEventListener("keydown", onKeyDown);
+    window.addEventListener("mousedown", onPointerDown);
+    return () => {
+      window.removeEventListener("keydown", onKeyDown);
+      window.removeEventListener("mousedown", onPointerDown);
+    };
+  }, [menuOpen, confirmOpen]);
+
+  return (
+    <>
+      <div className="page-toolbar-actions">
+        <button
+          type="button"
+          className="button button-primary button-small"
+          onClick={() => setImportOpen(true)}
+        >
+          <Icon name="upload" size={16} />
+          {t.controls.importCsv}
+        </button>
+        <button
+          type="button"
+          className="button button-secondary button-small"
+          onClick={handleExport}
+        >
+          <Icon name="download" size={16} />
+          {t.controls.exportTriage}
+        </button>
+        {mode === "demo" && (
+          <div className="overflow-menu-wrap" ref={menuWrapRef}>
+            <button
+              type="button"
+              className="button button-ghost button-small overflow-trigger"
+              aria-label={t.controls.moreActions}
+              aria-haspopup="menu"
+              aria-expanded={menuOpen}
+              onClick={() => setMenuOpen((prev) => !prev)}
+            >
+              <Icon name="more" size={16} />
+            </button>
+            {menuOpen && (
+              <div className="overflow-menu" role="menu" aria-label={t.controls.moreActions}>
+                <button
+                  type="button"
+                  role="menuitem"
+                  className="overflow-menu-item is-danger"
+                  onClick={() => {
+                    setMenuOpen(false);
+                    setConfirmOpen(true);
+                  }}
+                >
+                  <Icon name="refresh" size={15} />
+                  {t.controls.resetDemo}
+                </button>
+              </div>
+            )}
+          </div>
+        )}
+      </div>
+
+      {confirmOpen && (
+        <div
+          className="modal-backdrop"
+          role="presentation"
+          onClick={(event) => {
+            if (event.target === event.currentTarget) setConfirmOpen(false);
+          }}
+        >
+          <div
+            className="modal-card confirm-dialog"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="confirm-reset-title"
+          >
+            <div className="modal-head">
+              <div>
+                <p className="eyebrow">Demo workspace</p>
+                <h2 id="confirm-reset-title">Reset demo inventory?</h2>
+              </div>
+              <button
+                type="button"
+                className="icon-button"
+                aria-label="Close dialog"
+                onClick={() => setConfirmOpen(false)}
+              >
+                <Icon name="close" size={18} />
+              </button>
+            </div>
+            <p className="confirm-copy">
+              This discards any edits or added SKUs in the demo stores and restores the original
+              seeded catalog.
+            </p>
+            <div className="confirm-actions">
+              <button
+                type="button"
+                className="button button-secondary button-small"
+                onClick={() => setConfirmOpen(false)}
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                className="button button-danger button-small"
+                onClick={() => {
+                  handleResetDemo();
+                  setConfirmOpen(false);
+                }}
+              >
+                <Icon name="refresh" size={15} />
+                {t.controls.resetDemo}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+    </>
+  );
+}
 
 export function OverviewView() {
   const {
@@ -116,8 +257,8 @@ export function OverviewView() {
             <p className="eyebrow">My Shop workspace</p>
             <h2>Your live shop ledger is empty</h2>
             <p>
-              Import a CSV, paste a WhatsApp supplier bill, add an item from a paper slip, or load
-              a sample catalog to start triaging.
+              Import a CSV, paste a WhatsApp supplier bill, add an item from a paper slip, or
+              load a sample catalog to start triaging.
             </p>
           </div>
           <div className="myshop-empty-actions">
@@ -142,6 +283,10 @@ export function OverviewView() {
           </div>
         </section>
       )}
+
+      <div className="overview-toolbar">
+        <PageStockToolbar />
+      </div>
 
       <KpiCards assessment={assessment} />
 
@@ -209,7 +354,6 @@ export function InventoryView() {
     selectedId,
     setSelectedId,
     setImportOpen,
-    handleExport,
     handleSeedMyShopFromDemo,
     handleAdjustStock,
     handleDeleteItem,
@@ -227,22 +371,7 @@ export function InventoryView() {
           </p>
         </div>
         <div className="subpage-actions">
-          <button
-            type="button"
-            className="button button-primary button-small"
-            onClick={() => setImportOpen(true)}
-          >
-            <Icon name="upload" size={16} />
-            Import / Paste / Quick add
-          </button>
-          <button
-            type="button"
-            className="button button-secondary button-small"
-            onClick={handleExport}
-          >
-            <Icon name="download" size={16} />
-            Export CSV
-          </button>
+          <PageStockToolbar />
         </div>
       </section>
 
@@ -319,17 +448,22 @@ export function TriageView() {
             {t.nav.triage} — {formatNumber(urgentCount)} needing action
           </h1>
           <p className="subpage-sub">
-            Deterministic shelf triage for <strong>{store.name}</strong>. Select any batch to pin
-            it in Promo Studio.
+            Deterministic shelf triage for <strong>{store.name}</strong>. Select any batch to
+            pin it in Promo Studio.
           </p>
         </div>
         <div className="subpage-actions">
-          <Link href="/promo" className="button button-primary button-small">
+          <PageStockToolbar />
+          <Link href="/promo" className="button button-secondary button-small">
             <Icon name="megaphone" size={16} />
             Open {t.nav.promo}
           </Link>
         </div>
       </section>
+
+      <div className="overview-toolbar">
+        <PageStockToolbar />
+      </div>
 
       <KpiCards assessment={assessment} />
 
@@ -554,7 +688,10 @@ export function ReportsView() {
           ) : (
             <ul className="cat-bars">
               {byCategory.map(([category, stats]) => {
-                const widthPct = Math.max(4, Math.round((stats.retail / maxCategoryRetail) * 100));
+                const widthPct = Math.max(
+                  4,
+                  Math.round((stats.retail / maxCategoryRetail) * 100),
+                );
                 return (
                   <li key={category} className="cat-bar-row">
                     <div className="cat-bar-meta">
@@ -602,8 +739,8 @@ export function ReportsView() {
                 <li key={entry.item.id}>
                   <strong>{entry.item.name}</strong>
                   <span>
-                    Reorder {formatNumber(entry.reorderQty)} {entry.item.unit} ({entry.item.stock}{" "}
-                    left)
+                    Reorder {formatNumber(entry.reorderQty)} {entry.item.unit} (
+                    {entry.item.stock} left)
                   </span>
                 </li>
               ))}
@@ -769,7 +906,9 @@ export function SettingsView() {
               <p className="eyebrow">Storefront metadata</p>
               <h2 id="shop-profile-heading">My Shop profile</h2>
             </div>
-            <span className="panel-meta">{mode === "myshop" ? "Live" : "Applies to My Shop"}</span>
+            <span className="panel-meta">
+              {mode === "myshop" ? "Live" : "Applies to My Shop"}
+            </span>
           </div>
 
           <form

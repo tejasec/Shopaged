@@ -1,4 +1,4 @@
-import { render, screen, within } from "@testing-library/react";
+import { cleanup, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { AppShellChrome } from "@/components/AppShellChrome";
@@ -84,15 +84,16 @@ describe("TopNav & multi-route navigation", () => {
     expect(within(nav).getByRole("link", { name: "Settings" })).toHaveFocus();
   });
 
-  it("switches languages (EN / HI / MR) and persists choice in localStorage", async () => {
+  it("switches languages via globe dropdown (EN / हिन्दी / मराठी) and persists in localStorage", async () => {
     const { user } = renderRoute("/", <OverviewView />);
-    await user.click(screen.getByRole("button", { name: /Hindi/ }));
+    const langSelect = screen.getByRole("combobox", { name: "Display language" });
+    await user.selectOptions(langSelect, "hi");
 
     expect(window.localStorage.getItem("shopaged-lang")).toBe("hi");
     expect(document.documentElement.lang).toBe("hi");
     expect(screen.getByRole("link", { name: "सारांश" })).toBeInTheDocument();
 
-    await user.click(screen.getByRole("button", { name: /Marathi/ }));
+    await user.selectOptions(langSelect, "mr");
     expect(window.localStorage.getItem("shopaged-lang")).toBe("mr");
     expect(screen.getByRole("link", { name: "आढावा" })).toBeInTheDocument();
   });
@@ -109,11 +110,32 @@ describe("TopNav & multi-route navigation", () => {
     expect(nav.querySelector(".nav-count-badge")).toBeNull();
   });
 
-  it("persists dark/light theme selection across toggles", async () => {
+  it("persists dark/light theme selection with icon-only aria-label toggle", async () => {
     const { user } = renderRoute("/", <OverviewView />);
-    await user.click(screen.getByRole("button", { name: "Switch to dark mode" }));
+    const toggle = screen.getByRole("button", { name: "Switch to dark theme" });
+    expect(toggle.textContent).toBe("");
+    await user.click(toggle);
     expect(window.localStorage.getItem("shopaged-theme")).toBe("dark");
     expect(document.documentElement.dataset.theme).toBe("dark");
+    expect(screen.getByRole("button", { name: "Switch to light theme" })).toBeInTheDocument();
+  });
+
+  it("places Import CSV, Export triage, and Reset demo confirm dialog on Inventory/Triage, not Reports", async () => {
+    const { user } = renderRoute("/inventory", <InventoryView />);
+    expect(screen.getByRole("button", { name: "Import CSV" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Export triage" })).toBeInTheDocument();
+
+    await user.click(screen.getByRole("button", { name: "More actions" }));
+    await user.click(screen.getByRole("menuitem", { name: "Reset demo" }));
+    const dialog = screen.getByRole("dialog");
+    expect(within(dialog).getByText("Reset demo inventory?")).toBeInTheDocument();
+    await user.click(within(dialog).getByRole("button", { name: "Cancel" }));
+    expect(screen.queryByRole("dialog")).toBeNull();
+
+    cleanup();
+    renderRoute("/reports", <ReportsView />);
+    expect(screen.queryByRole("button", { name: "Import CSV" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Export triage" })).toBeNull();
   });
 
   it("renders dedicated Inventory, Promo, Reports, and Settings route views", () => {
@@ -131,6 +153,8 @@ describe("TopNav & multi-route navigation", () => {
     ).toBeInTheDocument();
 
     renderRoute("/settings", <SettingsView />);
-    expect(screen.getByRole("heading", { level: 1, name: "Shop settings" })).toBeInTheDocument();
+    expect(
+      screen.getByRole("heading", { level: 1, name: "Shop settings" }),
+    ).toBeInTheDocument();
   });
 });
