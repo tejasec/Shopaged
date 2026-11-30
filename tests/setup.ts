@@ -2,8 +2,11 @@ import "@testing-library/jest-dom/vitest";
 import { cleanup } from "@testing-library/react";
 import { afterEach, vi } from "vitest";
 
+const memoryStorage = new Map<string, string>();
+
 afterEach(() => {
   cleanup();
+  memoryStorage.clear();
 });
 
 // jsdom renders <dialog> but does not implement the modal methods.
@@ -24,7 +27,6 @@ Object.defineProperty(navigator, "clipboard", {
   },
 });
 
-const memoryStorage = new Map<string, string>();
 Object.defineProperty(window, "localStorage", {
   configurable: true,
   value: {

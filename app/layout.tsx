@@ -1,6 +1,12 @@
 import type { Metadata, Viewport } from "next";
 import { Fraunces, JetBrains_Mono, Plus_Jakarta_Sans } from "next/font/google";
+import { AppShellChrome } from "@/components/AppShellChrome";
+import { ShopProvider } from "@/components/ShopProvider";
+import { todayISO } from "@/lib/date";
+import { buildSampleStores } from "@/lib/sample-data";
 import "./globals.css";
+
+export const dynamic = "force-dynamic";
 
 const plusJakarta = Plus_Jakarta_Sans({
   subsets: ["latin"],
@@ -52,12 +58,19 @@ export const viewport: Viewport = {
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
+  const today = todayISO();
+  const stores = buildSampleStores(today);
+
   return (
     <html
       lang="en"
       className={`${plusJakarta.variable} ${fraunces.variable} ${jetbrainsMono.variable}`}
     >
-      <body>{children}</body>
+      <body>
+        <ShopProvider initialStores={stores} today={today}>
+          <AppShellChrome>{children}</AppShellChrome>
+        </ShopProvider>
+      </body>
     </html>
   );
 }

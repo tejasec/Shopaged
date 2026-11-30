@@ -195,7 +195,7 @@ A Lighthouse 12 run against the production URL scored **100 Accessibility**, **9
 npm test
 ```
 
-**68 tests across 8 files:**
+**74 tests across 9 files:**
 
 - `tests/date.test.ts` — IST midnight rollover, impossible dates, whole-day counts.
 - `tests/triage.test.ts` — expiry boundaries, dead stock, restock math, overstock, severity ordering, custom threshold rules, store health score & recoverable cash.
@@ -204,6 +204,7 @@ npm test
 - `tests/csv.test.ts` — quoted commas, escaped quotes, BOM, header aliases, quick-bill shorthand parsing, invalid dates, wrong column counts, row/byte caps, formula injection, negative day counts.
 - `tests/security.test.ts` — AI payload validation and rate-limit windows.
 - `tests/dashboard.test.tsx` — tabs, search, keyboard navigation, clipboard, print, PNG download, editable copy, margin guard, quick `-1`/`+5` stock stepper, Hinglish toggle, restock order copy, paste-bill & Quick Add entry, item deletion, dark mode toggle, shop switching, CSV import.
+- `tests/topnav.test.tsx` — 6-route navigation (`Overview`, `Inventory`, `AI Triage`, `Promo Studio`, `Reports`, `Settings`), live badge count, keyboard nav, EN/HI/MR i18n, Demo/My Shop switching, and theme persistence.
 - `tests/a11y.test.tsx` — axe-core scan of the rendered dashboard in WhatsApp, poster, and import-dialog views.
 
 The production build is also part of `npm run verify`.
@@ -228,23 +229,34 @@ npm run secrets:check
 
 ```text
 app/
-  page.tsx              Server page: builds demo shops relative to today
-  layout.tsx            Metadata, language, viewport
+  page.tsx              Overview route (`/`)
+  inventory/page.tsx    Inventory ledger route (`/inventory`)
+  triage/page.tsx       AI Triage route (`/triage`)
+  promo/page.tsx        Promo Studio route (`/promo`)
+  reports/page.tsx      Reports & category breakdown route (`/reports`)
+  settings/page.tsx     Settings & My Shop profile route (`/settings`)
+  layout.tsx            Shared ShopProvider, TopNav shell, metadata, fonts
   globals.css           Design tokens, responsive layout, print styles
   api/promo/route.ts    Optional AI polish: validation, rate limit, timeout
 components/
-  Dashboard.tsx         Client orchestration, theme toggle, item actions
-  TriageBoard.tsx       Tabs, search, sort, accessible cards + delete action
-  PromoStudio.tsx       Channel, tone, discount, WhatsApp preview
+  ShopProvider.tsx      Shared Demo/My Shop, i18n, theme, triage & promo state
+  TopNav.tsx            6-tab navbar, live AI Triage badge, EN/HI/MR, Demo/My Shop, theme
+  AppShellChrome.tsx    Header, footer, toast region, ImportDialog, print sheet
+  WorkspaceViews.tsx    Dedicated views for Overview, Inventory, Triage, Promo, Reports, Settings
+  Dashboard.tsx         Client overview wrapper
+  TriageBoard.tsx       Tabs, search, sort, accessible cards + stepper/delete actions
+  PromoStudio.tsx       Channel, tone, discount, margin guard, editable WhatsApp preview
   PosterPreview.tsx     Printable A4 poster with WhatsApp QR
-  ImportDialog.tsx      Native dialog, CSV + Quick Add ingest, template
-  KpiCards.tsx          Value-at-risk and stock snapshot
-  RulesNote.tsx         Explainable thresholds
+  ImportDialog.tsx      Native dialog, CSV + Paste bill + Quick Add ingest
+  KpiCards.tsx          Value-at-risk, shelf health score, recoverable cash
+  RulesNote.tsx         Explainable & tunable thresholds
 lib/
   triage.ts             Deterministic rules engine
   promo.ts              WhatsApp, combo, restock and poster copy
+  i18n.ts               Lightweight EN / HI / MR dictionary
   qr.ts                 Dependency-free QR SVG generator
-  csv.ts                Safe parser, exporter, template
+  poster-canvas.ts      Native Canvas PNG poster exporter
+  csv.ts                Safe parser, quick-bill parser, exporter, template
   ai-validation.ts      Server-side payload validation
   rate-limit.ts         In-memory AI route limiter
   sample-data.ts        Four demo shops

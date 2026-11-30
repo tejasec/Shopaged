@@ -2,7 +2,9 @@
 
 import { useMemo, useRef, type KeyboardEvent } from "react";
 import { formatINR, formatNumber } from "@/lib/format";
+import { getDictionary } from "@/lib/i18n";
 import type { SortKey, StoreAssessment, TriageAssessment, TriageTab } from "@/lib/types";
+import { useOptionalShopContext } from "./ShopProvider";
 import { Icon } from "./icons";
 
 interface TabDefinition {
@@ -124,12 +126,14 @@ export function TriageBoard({
     tabRefs.current[nextIndex]?.focus();
   }
 
+  const t = useOptionalShopContext()?.t ?? getDictionary("en");
+
   return (
     <section className="triage-panel" aria-labelledby="triage-heading">
       <div className="panel-head">
         <div>
-          <p className="eyebrow">Action queue</p>
-          <h2 id="triage-heading">Today&apos;s triage</h2>
+          <p className="eyebrow">{t.sections.triageEyebrow}</p>
+          <h2 id="triage-heading">{t.sections.triageTitle}</h2>
         </div>
         <p className="panel-meta">
           {formatNumber(filtered.length)} of {formatNumber(assessment.items.length)}

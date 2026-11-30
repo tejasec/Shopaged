@@ -1,6 +1,7 @@
 "use client";
 
 import { formatINR } from "@/lib/format";
+import { getDictionary } from "@/lib/i18n";
 import type {
   PromoChannel,
   PromoContent,
@@ -8,6 +9,7 @@ import type {
   Store,
   TriageAssessment,
 } from "@/lib/types";
+import { useOptionalShopContext } from "./ShopProvider";
 import { Icon } from "./icons";
 import { PosterPreview } from "./PosterPreview";
 
@@ -83,12 +85,14 @@ export function PromoStudio({
     return null;
   })();
 
+  const t = useOptionalShopContext()?.t ?? getDictionary("en");
+
   return (
     <section className="promo-panel" aria-labelledby="promo-heading">
       <div className="panel-head">
         <div>
-          <p className="eyebrow">Ready to share</p>
-          <h2 id="promo-heading">Promo studio</h2>
+          <p className="eyebrow">{t.sections.promoEyebrow}</p>
+          <h2 id="promo-heading">{t.sections.promoTitle}</h2>
         </div>
         <span className="soft-badge">Rules + optional AI</span>
       </div>
